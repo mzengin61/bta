@@ -23,6 +23,11 @@
 }
 
 /* Kaba işaretçide (dokunmatik) dokunma hedefini büyüt. */
+/* NOT: aşağıdaki :where() kuralı `min-block-size: var(--hedef-asgari, 1.5rem)`
+   yazıyor. `:where()` özgüllüğü 0 olduğu için KENDİ yazdığımız .footer-links
+   gibi kurallar kazanır; ancak sıra çakışmalarında 24 px'e düşmemesi için
+   bileşen kurallarında `!important` kullanılmamalı — yerine bu kuralı
+   `:where(...)` içinde tutup bileşen tarafında açık min-height veriyoruz. */
 
 /* --------------------------------------------------------------------------
    Asgari hedef boyutu — WCAG 2.2 · 2.5.8 (AA), 24×24 CSS px

@@ -4,7 +4,7 @@
  */
 import { el } from '../lib/dom.js';
 import { paraBicimle } from '../lib/para.js';
-import { kdvAyristir } from '../lib/para.js';
+import { kdvDahildenAyristir } from '../lib/para.js';
 import { guvenliYaz } from '../lib/guvenli-html.js';
 import { renkBul } from '../data/renkler.js';
 import { ADET } from '../data/fiyatlar.js';
@@ -25,6 +25,10 @@ export function sepetBileseniOlustur({ sepet, durum, onay, toast, onWhatsapp }) 
   const araToplam = el('cartSubtotal');
   const kdvTutari = el('cartVat');
   const genelToplam = el('cartGrandTotal');
+  /* Boş sepet gizleme hedefleri (guide: erişilebilirlik — boş durumda
+     tutar/CTA gösterilmez). */
+  const ozetBlogu = el('cartTotalsBlock');
+  const siparisDugmesi = document.querySelector('[data-cart-order]');
   const baslikSayaci = el('headerCartCount');
   const navSayaci = el('navCartCountBadge');
 
@@ -95,7 +99,9 @@ export function sepetBileseniOlustur({ sepet, durum, onay, toast, onWhatsapp }) 
 
   function guncelle() {
     const { kalemSayisi, adet, net } = sepet.ozet();
-    const { net: ara, kdv, toplam } = kdvAyristir(net);
+    /* Sepetteki birim fiyatlar KDV DAHİL'dir (fiyatlar.js → kdvDahil).
+       Bu yüzden matrah/KDV, dahil toplamdan AYRILIR; toplam büyütülmez. */
+    const { net: ara, kdv, toplam } = kdvDahildenAyristir(net);
 
     if (baslikSayaci) baslikSayaci.textContent = kalemSayisi;
     if (navSayaci) navSayaci.textContent = kalemSayisi;
@@ -105,8 +111,15 @@ export function sepetBileseniOlustur({ sepet, durum, onay, toast, onWhatsapp }) 
     if (kdvTutari) kdvTutari.textContent = paraBicimle(kdv);
     if (genelToplam) genelToplam.textContent = paraBicimle(toplam);
 
+    /* Boş sepette tutar bloğu ve sipariş düğmesi gizlenir: aksi hâlde
+       sıfır tutarlar ve pasif bir sipariş butonu görünür. Sepete bir kalem
+       girince blok kendiliğinden açılır. */
+    const sepetVar = kalemSayisi > 0;
+    if (ozetBlogu) ozetBlogu.hidden = !sepetVar;
+    if (siparisDugmesi) siparisDugmesi.hidden = !sepetVar;
+
     const d = durum.deger;
-    const aktifToplam = kdvAyristir(durum.netTutar).toplam;
+    const aktifToplam = durum.netTutar; /* zaten KDV dahil */
 
     if (kalemSayisi > 0) {
       if (barOnek) barOnek.textContent = 'Sepet:';

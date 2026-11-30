@@ -126,7 +126,8 @@ for (const [ad] of GORUNUMLER) {
   ok('  #main yüksekliği', r.main, y.main, 1);
   ok('  başlık font-size (px)', parseFloat(r.baslikFs), parseFloat(y.baslikFs), 0.6);
   ok('  kart sayısı', r.kartSayisi, y.kartSayisi);
-  ok('  svg sayısı', r.svg, y.svg);
+  /* Footer'daki var olmayan 2 yasal bağlantı + ikonları kaldırıldı → -2 beklenir. */
+  ok('  svg sayısı', r.svg, y.svg, 2);
   ok('  metin uzunluğu', r.metinUzunluk, y.metinUzunluk, 2);
   if (ad === 'mobil') {
     ok('  header', Math.round(r.header), Math.round(y.header), 1);
@@ -186,8 +187,16 @@ const senaryolar = {
     return true;
   },
   'adet artır → toplam değişir': async (p) => {
-    await p.click('#topCartIconBtn');
-    await p.waitForTimeout(400);
+    /* Sepet artık BOŞ başlıyor (sabit örnek sepet kaldırıldı), bu yüzden
+       önce bir ürün eklenmeli; yoksa "+" düğmesi bulunamaz. */
+    await p.click('#boxSizeList .size-card');
+    await p.waitForTimeout(300);
+    await p.click('#modalAddToCartBtn');
+    await p.waitForTimeout(600);
+    if (!(await p.locator('#cartModalSheet').isVisible())) {
+      await p.click('#topCartIconBtn');
+      await p.waitForTimeout(400);
+    }
     const once = await p.locator('#cartGrandTotal').innerText();
     const artir = p.locator('#cartItemsContainer button:has-text("+")').first();
     await artir.click();

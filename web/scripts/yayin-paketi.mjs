@@ -50,10 +50,16 @@ await cp(join(WEB, 'js'), join(DIST, 'js'), { recursive: true });
 const alan = (process.env.URL || 'https://www.btambalaj.com').replace(/\/$/, '');
 /* Demo/test yayını: DEMO_NOINDEX=1 iken tüm botlar kapalı, sitemap verilmez. */
 const DEMO = process.env.DEMO_NOINDEX === '1';
+/* KURAL: robots.txt ASLA `Disallow: /` yazmaz. Disallow, sayfayı tarayan
+   botun `noindex` meta etiketini ve X-Robots-Tag başlığını OKUMASINI da
+   engeller; o zaman sayfa zaten indeksten çıkmaz, sadece "URL-only" olarak
+   kalır. Demo modunda doğru yol: taramaya izin ver + her yanıtta noindex. */
 const robots = DEMO
-  ? `# Demo/test yayını — arama motorlarına kapalı.
+  ? `# Demo/test yayını — tarama serbest, indeksleme kapalı.
+# Kapalı tutan mekanizma: her yanıtta X-Robots-Tag: noindex, nofollow, noarchive
+# (kök _headers) ve sayfadaki <meta name="robots"> etiketi.
 User-agent: *
-Disallow: /
+Allow: /
 `
   : `User-agent: *
 Allow: /
@@ -63,12 +69,26 @@ Sitemap: ${alan}/sitemap.xml
 `;
 await writeFile(join(DIST, 'robots.txt'), robots, 'utf8');
 
+/* ---- 2b. _headers ----------------------------------------------------- */
+/* Demo/test yayınında indeksleme kapanışı SUNUCU TARAFINDA da yapılır.
+   Yalnızca <meta name="robots"> yeterli değil: HTML dışı her yanıt
+   (görsel, PDF, JSON) ve meta etiketini yok sayan bot için başlık gerekir.
+   Asıl yayında (DEMO=0) bu dosya hiç yazılmaz. */
+if (DEMO) {
+  const headers = `# Demo/test yayını — üretilen dosya, elle düzenlemeyin.
+# Kaynak: web/scripts/yayin-paketi.mjs (DEMO_NOINDEX=1)
+/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+`;
+  await writeFile(join(DIST, '_headers'), headers, 'utf8');
+}
+
 /* ---- 3. sitemap.xml --------------------------------------------------- */
 const bugun = new Date().toISOString().slice(0, 10);
 /* Demo modunda sitemap hiç yazılmaz. */
 const SITEMAP_YAZ = !DEMO;
 if (DEMO) {
-  console.log('  mod: DEMO — robots Disallow, sitemap yok, sayfa noindex');
+  console.log('  mod: DEMO — robots Allow, sitemap yok, sayfa + başlık noindex');
 }
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -90,5 +110,5 @@ const say = (re) => (html.match(re) ?? []).length;
 console.log('dist/ hazır:');
 console.log(`  index.html ${kib(Buffer.byteLength(html))} · ${say(/<script[^>]*src=/g)} script · ${say(/<link[^>]*stylesheet/g)} css`);
 console.log(`  canonical: ${(html.match(/rel="canonical" href="([^"]+)"/) ?? [])[1] ?? '—'}`);
-console.log(`  404.html · og-kraft-canta.jpg · robots.txt${SITEMAP_YAZ ? ' · sitemap.xml' : ''} · css/ · js/`);
+console.log(`  404.html · og-kraft-canta.jpg · robots.txt${DEMO ? ' · _headers' : ''}${SITEMAP_YAZ ? ' · sitemap.xml' : ''} · css/ · js/`);
 console.log(`  yayın kökü: dist/`);

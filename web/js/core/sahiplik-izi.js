@@ -412,10 +412,13 @@
       uygula(anahtar.getAttribute('aria-checked') === 'true' ? 'light' : 'dark');
     });
 
-    const yasalListe = document.getElementById('ll');
-    if (yasalListe) yasalListe.addEventListener('click', function (e) {
-      const btn = e.target.closest ? e.target.closest('button') : null;
-      if (!btn) return;
+    /* Yasal metinler iki yerden açılır: footer alt şeridi (#ll) ve
+       footer "Yasal" sütunu (#fl-yasal) + menü çekmecesi. Tek bir belge
+       seviyesi dinleyici hepsini kapsar; böylece yeni bir yer eklendiğinde
+       bağlantı sessizce ölü kalmaz. */
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-l]') : null;
+      if (!btn || btn.tagName !== 'BUTTON') return;
       window.dispatchEvent(new CustomEvent('bta:yasal', { detail: { index: Number(btn.dataset.l), tetikleyen: btn } }));
     });
   }

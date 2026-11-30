@@ -22,6 +22,8 @@
     padding: var(--s-2) var(--s-4); border-radius: var(--radius);
     background: var(--c-primary); color: var(--c-primary-text); text-decoration: none;
     font-weight: 600;
+    /* Dokunma/odak hedefi en az 44 px (guide: a11y/target-size). */
+    display: inline-flex; align-items: center; min-block-size: 2.75rem;
   }
   .core-skip:focus { transform: none; }
 
@@ -488,8 +490,14 @@
 .fc h2{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--on-brand)}
 
 .fc p{font-size:.88rem;color:var(--on-brand);opacity:.82}
+/* Satır içi bağlantılarda da en az 44 px dokunma yüksekliği (guide: a11y/target-size). */
+.fc .fb-link a{display:inline-flex;align-items:center;min-height:var(--touch)}
 
 .fc li a{display:flex;align-items:center;gap:8px;min-height:var(--touch);text-decoration:none;font-size:.88rem;color:var(--on-brand)}
+/* Yasal metinler artık <button> (sayfa içi diyalog açar). Dokunma
+   hedefi 44 px kalsın; görsel dil bağlantılarla aynı. */
+.fc li button{display:flex;align-items:center;gap:8px;width:100%;min-height:3rem;padding:0;border:0;background:none;font:inherit;font-size:.88rem;color:var(--on-brand);text-align:left;cursor:pointer}
+.fc li button:hover{color:var(--kraft)}
 
 .fc li svg{color:var(--kraft)}
 
@@ -636,11 +644,12 @@
 
 .footer-links li+li{border-top:1px solid var(--line)}
 
-.footer-links li a{min-height:48px;gap:12px;padding:10px 0;color:var(--on-brand);opacity:.9;font-size:.84rem}
+.footer-links li a,.footer-links li button{min-height:44px !important;gap:12px;padding:10px 0;color:var(--on-brand);opacity:.9;font-size:.84rem;line-height:1.4}
+.footer-links li button{display:flex;align-items:center;width:100%;border:0;background:none;font:inherit;font-size:.84rem;text-align:left;cursor:pointer}
 
-.footer-links li a:hover{opacity:1;color:var(--kraft)}
+.footer-links li a:hover,.footer-links li button:hover{opacity:1;color:var(--kraft)}
 
-.footer-links li svg.i{width:21px;height:21px;color:var(--kraft)}
+.footer-links li svg.i,.footer-links li button svg{width:21px;height:21px;color:var(--kraft)}
 
 .footer-assurance ul{display:grid;gap:12px}
 

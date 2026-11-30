@@ -59,3 +59,20 @@ export function satirTutari(birimFiyat, adet) {
 export function sepetNetToplam(kalemler) {
   return Math.round(kalemler.reduce((acc, k) => acc + satirTutari(k.birimFiyat, k.adet) * 100, 0)) / 100;
 }
+
+/**
+ * KDV DAHİL tutardan KDV'yi ayırır (matrah + vergi).
+ * Sepet tutarları KDV DAHİL hesaplandığında kullanılır; `kdvAyristir` ile
+ * karıştırılmamalı — o fonksiyon KDV HARİÇ tutarı büyütür.
+ * @param {number} dahil KDV dahil tutar
+ * @returns {{net:number, kdv:number, toplam:number}}
+ */
+export function kdvDahildenAyristir(dahil) {
+  const kurus = Math.round((Number(dahil) || 0) * 100);
+  const matrah = Math.round(kurus / (1 + KDV_ORANI));
+  return {
+    net: matrah / 100,
+    kdv: (kurus - matrah) / 100,
+    toplam: kurus / 100,
+  };
+}

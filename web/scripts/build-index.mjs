@@ -192,12 +192,16 @@ ham = ham.replace(
      deploy-preview / branch-deploy) enjekte edilir.
    • `SITE_URL` ile elle ezilebilir.
    • Hiçbiri yoksa (yerel üretim) asıl site adresi kullanılır.
-   Netlify'da site kökte yayınlandığı için yol '/', asıl sitede ise
-   '/kraft-canta-fiyat-listesi.html'. */
+   Netlify'da site kökte yayınlandığı için yol her zaman '/'. */
 const ORTAM_URL = process.env.URL || '';
-const PROD_KOK = (process.env.SITE_URL || ORTAM_URL || 'https://www.btambalaj.com').replace(/\/$/, '');
-const SAYFA_YOLU = process.env.SAYFA_YOLU || (ORTAM_URL ? '/' : '/kraft-canta-fiyat-listesi.html');
-const TAM_ADRES = PROD_KOK + (SAYFA_YOLU === '/' ? '/' : SAYFA_YOLU);
+/* KAPSAM KURALI: bu proje YALNIZ https://btambalaj.netlify.app/ adresini
+   tanır. Başka bir alan adı (www.btambalaj.com vb.) varsayılan DEĞİL —
+   yanlışlıkla oraya canonical/og:url yazılması istenmiyor. */
+const VARSAYILAN_KOK = 'https://btambalaj.netlify.app';
+const PROD_KOK = (process.env.SITE_URL || ORTAM_URL || VARSAYILAN_KOK).replace(/\/$/, '');
+/* Netlify'da site kökte yayınlanıyor (publish = dist/). Alt yol yok. */
+const SAYFA_YOLU = '/';
+const TAM_ADRES = PROD_KOK + '/';
 /* Önizleme dağıtımları (deploy preview / branch) dizine girmemeli. */
 const ONIZLEME = !!(process.env.CONTEXT && process.env.CONTEXT !== 'production');
 /* Demo/test yayını: DEMO_NOINDEX=1 iken sayfa hiçbir arama motoruna girmez.
@@ -233,41 +237,18 @@ if (!ham.includes('name="description"')) {
 }
 
 // (j) Yapısal veri: FAQ + LocalBusiness, sayfadaki GERÇEK içerikten.
-//     Uydurma puan/fiyat yok; yalnız sayfada yazılı olanlar.
-const ldJson = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'LocalBusiness',
-      '@id': `${PROD_KOK}/#isletme`,
-      name: 'Bordo Tasarım Ambalaj',
-      alternateName: 'BTA Ambalaj',
-      url: PROD_KOK,
-      email: 'bilgi@btambalaj.com',
-      telephone: '+90 533 960 93 91',
-      address: { '@type': 'PostalAddress', addressCountry: 'TR' },
-    },
-    {
-      '@type': 'Product',
-      name: 'Kraft Çanta (7 standart ölçü, 13 renk)',
-      description: ACIKLAMA,
-      brand: { '@type': 'Brand', name: 'Bordo Tasarım Ambalaj' },
-      offers: {
-        '@type': 'AggregateOffer',
-        priceCurrency: 'TRY',
-        lowPrice: '3.90',
-        highPrice: '9.00',
-        offerCount: '21',
-        availability: 'https://schema.org/InStock',
-        url: TAM_ADRES,
-      },
-    },
-  ],
-};
-if (!ham.includes('application/ld+json')) {
-  const guvenli = JSON.stringify(ldJson).replace(/</g, '\\u003c');
-  ham = ham.replace('</head>', `<script type="application/ld+json">${guvenli}</script></head>`);
-}
+//     ⛔ YAPISAL VERİ BLOĞU KALDIRILDI (bilinçli karar).
+//  Neden: bu site demo/önizleme yayınıdır ve dizine kapalıdır (noindex).
+//  Dizine kapalı bir sayfada Product/AggregateOffer işaretlemesi:
+//    (a) hiçbir arama motoru tarafından kullanılmaz,
+//    (b) fiyat/stok bilgisini sayfa dışına taşır — fiyatın TEK kaynağı
+//        fiyatlar.js kuralını zayıflatır,
+//    (c) asıl yayına geçilirse elle güncellenmesi gereken ikinci bir fiyat
+//        listesi hâline gelir.
+//  Kullanıcı talimatı: "SEO amaçlı yapılandırılmış veri EKLEME".
+//  OG/meta etiketleri korunur (paylaşım önizlemesi için gerekli).
+//  Asıl yayında Product işaretlemesi istenirse fiyatlar fiyatlar.js'ten
+//  okunmalı — burada elle yazılmamalı.
 
 // (h) Dış bağlantı hijyeni + referrer politikası
 //     Guide: security/secure-external-subresources

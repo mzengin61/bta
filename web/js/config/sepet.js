@@ -21,10 +21,10 @@ import { renkBul, renkVaryanti } from '../data/renkler.js';
  * İlk açılışta gösterilen örnek sepet.
  * Fiyatlar burada YAZILMAZ; ölçü + renk + adet verilir, tutar fiyat matrisinden okunur.
  */
-const BASLANGIC_SEPETI = [
-  { boyut: [25, 12, 31], renkId: 'kraft', adet: 250 },
-  { boyut: [18, 8, 24], renkId: 'bordo', adet: 100 },
-];
+/* Varsayılan sepet BOŞ. Daha önce burada 2 örnek kalem (350 adet / 1.914,00 ₺)
+   duruyordu; ziyaretçi sayfayı ilk açtığında kendi seçmediği bir sipariş
+   görüyordu. Örnek veri gerekiyorsa yalnız test ortamında enjekte edilmeli. */
+const BASLANGIC_SEPETI = [];
 
 /** Başlangıç sepetini fiyat matrisinden üretir. */
 function baslangicSepeti() {

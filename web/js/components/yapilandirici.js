@@ -5,7 +5,7 @@
  */
 import { el } from '../lib/dom.js';
 import { guvenliYaz } from '../lib/guvenli-html.js';
-import { paraBicimle, kdvAyristir } from '../lib/para.js';
+import { paraBicimle, kdvDahildenAyristir } from '../lib/para.js';
 import { RENKLER, renkBul, standartRenkler } from '../data/renkler.js';
 import { ADET } from '../data/fiyatlar.js';
 
@@ -144,7 +144,8 @@ export function yapilandiriciBileseniOlustur({ durum, sepet, sepetBileseni, toas
   /* ---------------- Fiyat özeti ---------------- */
   function fiyatlariYaz() {
     const birim = durum.birimFiyat;
-    const { net, kdv, toplam } = kdvAyristir(durum.netTutar);
+    /* Birim fiyat KDV DAHİL → matrah ve KDV dahil tutardan ayrılır. */
+    const { net, kdv, toplam } = kdvDahildenAyristir(durum.netTutar);
     const d = durum.deger;
     const renk = renkBul(d.renkId);
 
