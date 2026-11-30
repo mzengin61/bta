@@ -1,0 +1,59 @@
+name: Yayınla (GitHub Pages)
+
+# web/ klasörünü GitHub Pages'e yayınlar.
+# Pages yalnızca depo kökünü veya /docs'u servis edebildiği için site
+# doğrudan değil, bu iş akışıyla yayınlanır: web/ içeriği paketlenir.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: index.html'i kaynaktan üret
+        run: node web/scripts/build-index.mjs
+
+      - name: Statik denetim (gömülü stil/script yasağı)
+        run: node web/scripts/check-web.mjs
+
+      - name: Yayın paketini hazırla (yalnız gerekli dosyalar)
+        run: |
+          mkdir -p _site
+          cp -r web/css web/js _site/
+          cp web/index.html web/404.html web/.nojekyll _site/
+          # geliştirme artıkları yayına gitmez: _referans, scripts, tests, docs
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
