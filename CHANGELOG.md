@@ -98,6 +98,34 @@ Tüm önemli değişiklikler burada tutulur. Biçim: [Keep a Changelog](https://
 - Upstream kaynak: https://github.com/GoogleChrome/modern-web-guidance (Apache-2.0). Lisans kopyaları `skills/*/LICENSE-UPSTREAM` altında.
 - `npx modern-web-guidance` CLI'ı Node ≥ 22 ister; bu depo offline kullanım için guide `.md` dosyalarını ve indeksi içerir.
 
+## [P1.1] — 2026-11-30 — EK GÖREV 2 + 3
+
+### Added
+- **9 ölçü (tablo sırasıyla):** 45×15×35 ve 45×15×40 kartları eklendi; 32×20×32 artık 40×12×40'tan önce.
+- `js/lib/mesaj.js` — genel / ürün / sepet mesajları tek üreticide; `bicimKacir()` ile `* _ ~ \`` kaçışı.
+- **"Sipariş özetini kopyala"** düğmesi (`#cartCopyOrderBtn`) — panoya sepet mesajının birebir aynısını yazar, `execCommand` yedeği var.
+- `og-kraft-canta-v2.jpg` — 1200×630, 59 KB, yeni ad (önbellek kırılsın diye).
+- `favicon-32.png` (32×32) ve `apple-touch-icon-180.png` (180×180) — veri URI'si yerine dosya.
+
+### Changed
+- `js/data/fiyatlar.js` — **kuruş cinsinden tam sayı**, KDV HARİÇ, 9 ölçü; tek fiyat kaynağı.
+- `js/lib/para.js` — `kdvAyristirKurus`, `satirTutariKurus`, `kurusBicimle`; KDV artık hariç tutardan hesaplanır.
+- `js/lib/sepet-hesap.js` — `satirHesabi`/`sepetHesabi` kuruş döner (+TL karşılıkları); yuvarlama tek yerde.
+- `js/config/durum.js` — `birimFiyatKurus` eklendi, `sepetKalemi()` kuruş taşır.
+- `js/components/sepet.js` — toplamlar TL alanlarından okunur; satır altı "KDV hariç".
+- `js/core/whatsapp.js` — tek üreticiye bağlandı, `urunBaglantisiGuncelle()` dışa açıldı.
+- `js/data/iletisim.js` — link üretmez; numara tek kaynak olarak kalır.
+- HTML kaynağı: 6 elle kodlanmış `wa.me?text=` bağlantısı yalnız numaraya indirildi (metin JS'ten).
+- Meta/OG: "7 standart ölçü, 13 renk" → "9 standart ölçü, 3 renk grubu"; "anında KDV dahil fiyat" ifadesi kaldırıldı.
+- Katalog kartlarında üretilmeyen varyant "yok" → **"—"** (+ `aria-label`).
+
+### Fixed
+- `tests/tutar-esitligi.mjs` ve `tests/sepet.mjs` 10b, yeni mesaj şablonuna göre güncellendi.
+- `guvenli-html.js` izin listesine `hidden` eklendi (kopyala notu).
+
+### Tests
+- `tests/sepet.mjs` **28/28** · `tests/tutar-esitligi.mjs` **3/3 EŞİT** · `parite` ✔ · `audit` 10/10 · `check-web` 0 hata 2 uyarı.
+
 ## [0.0.0] — 2026-11-30
 
 - Depo iskeleti oluşturuldu. Henüz uygulama kodu yok.

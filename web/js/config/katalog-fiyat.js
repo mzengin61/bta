@@ -69,13 +69,16 @@ function kartFiyatlariniYaz(kart, olcu) {
     if (!deger) continue;
 
     if (fiyat === null) {
-      // Üretilmeyen varyant: "yok" gösterimi (CSS'te soluk kesikli kutu)
-      deger.textContent = 'yok';
+      /* Üretilmeyen varyant: tablodaki gibi "—" (CSS'te soluk kesikli kutu).
+         Ekran okuyucu "yok" duyar: görsel işaret tek başına anlam taşımaz. */
+      deger.textContent = '—';
+      deger.setAttribute('aria-label', 'Bu ölçüde üretilmiyor');
       kutu.setAttribute('data-yok', 'true');
       kutu.setAttribute('title', `${varyant.etiket} bu ölçüde üretilmiyor`);
     } else {
       deger.textContent = paraBicimle(fiyat);
       kutu.removeAttribute('data-yok');
+      deger.removeAttribute('aria-label');
       kutu.removeAttribute('title');
     }
   }
