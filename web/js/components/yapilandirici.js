@@ -166,14 +166,38 @@ export function yapilandiriciBileseniOlustur({ durum, sepet, sepetBileseni, toas
   }
 
   /* ---------------- Sepete ekle ---------------- */
+  /* "Sepete Ekle & Devam Et": panel AÇILMAZ; çekmece kapanır ve
+     "Sepete eklendi · Sepeti gör" bildirimi çıkar. Fiyat yazılmaz —
+     model kendi matrisinden okur. */
   ekleDugmesi?.addEventListener('click', () => {
-    const kalem = durum.sepetKalemi();
-    sepet.ekle(kalem);
-    onSepeteEklendi?.(); // referans davranışı: çekmece kapanır
     const d = durum.deger;
-    toast.goster(
-      `${d.adet} Adet (${d.l}×${d.w}×${d.h} cm, ${renkBul(d.renkId).ad}) sepete eklendi!`,
-    );
+    const sonuc = sepet.ekle({ l: d.l, w: d.w, h: d.h, renkId: d.renkId, adet: d.adet });
+
+    if (!sonuc.eklendi) {
+      toast.goster(
+        sonuc.sebep === 'renk-yok'
+          ? 'Bu renk seçili ölçüde üretilmiyor.'
+          : 'Bu ölçü artık listede değil.',
+      );
+      return;
+    }
+
+    /* Adet geçersizse sessizce düzeltilmez; kısa uyarı gösterilir. */
+    if (sonuc.uyari) {
+      toast.goster(
+        sonuc.uyari.sebep === 'alt-sinir'
+          ? `En az ${ADET.altSinir} adet sipariş edilebilir; ${sonuc.uyari.adet} adet eklendi.`
+          : `Adet ${ADET.sepetAdimi}'lik adımlarla seçilir; ${sonuc.uyari.adet} adet eklendi.`,
+      );
+    }
+
+    const etiket = `${renkBul(d.renkId).ad} · ${d.l}×${d.w}×${d.h} cm · ${sonuc.adet} adet`;
+    onSepeteEklendi?.({
+      mesaj: sonuc.birlesik
+        ? `Sepete eklendi, aynı ürünle birleştirildi · ${etiket}`
+        : `Sepete eklendi · ${etiket}`,
+      panelli: true,
+    });
   });
 
   /** Çekmece açılırken çağrılır. */

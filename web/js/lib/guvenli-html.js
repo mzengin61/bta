@@ -19,14 +19,20 @@
 /* Kısıtlı yedek ayrıştırıcının izin listesi: yalnız satır içi biçimlendirme. */
 const IZINLI_ETIKET = new Set([
   'SPAN', 'STRONG', 'B', 'I', 'EM', 'SMALL', 'BR', 'P', 'DIV', 'DIALOG', 'BUTTON', 'A',
-  'SVG', 'PATH', 'USE',
+  'LABEL', 'INPUT', 'SVG', 'PATH', 'USE',
 ]);
 
 const IZINLI_OZNITELIK = new Set([
-  'class', 'id', 'title', 'role', 'type', 'aria-label', 'aria-hidden', 'aria-live',
+  'class', 'id', 'title', 'role', 'type', 'for',
+  'aria-label', 'aria-hidden', 'aria-live', 'aria-describedby', 'aria-invalid',
+  'aria-current', 'aria-expanded', 'aria-controls',
   'data-id', 'data-action', 'data-qty', 'data-color', 'data-name', 'data-hex',
+  'data-renk', 'data-kalem', 'data-color-picker',
+  /* Sepet adet girdisi: sayı alanı. `value`/`min`/`step` yalnız sayısal
+     içerik taşır; `on*` olay işleyicileri zaten yasak. */
+  'value', 'min', 'max', 'step', 'inputmode', 'name',
   'viewbox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin',
-  'd', 'href', 'style',
+  'width', 'height', 'd', 'href', 'style',
 ]);
 
 /* `style` yalnız renk/kenarlık gibi zararsız bildirimler için (renk swatch'ı);

@@ -48,8 +48,10 @@ await cp(join(WEB, 'js'), join(DIST, 'js'), { recursive: true });
 /* Netlify'da önizleme/ön-yayın alan adları dizine girmesin; asıl alan adı
    (URL env) dışındaki her yerde noindex. */
 const alan = (process.env.URL || 'https://www.btambalaj.com').replace(/\/$/, '');
-/* Demo/test yayını: DEMO_NOINDEX=1 iken tüm botlar kapalı, sitemap verilmez. */
-const DEMO = process.env.DEMO_NOINDEX === '1';
+/* GİZLİLİK VARSAYILANI: noindex. Dizine açmak için YAYIN_ACIK=1 şart.
+   Bu bayrak build-index.mjs ile aynı mantığı kullanır (tek karar noktası). */
+const YAYIN_ACIK = process.env.YAYIN_ACIK === '1';
+const DEMO = process.env.DEMO_NOINDEX === '1' || !YAYIN_ACIK;
 /* KURAL: robots.txt ASLA `Disallow: /` yazmaz. Disallow, sayfayı tarayan
    botun `noindex` meta etiketini ve X-Robots-Tag başlığını OKUMASINI da
    engeller; o zaman sayfa zaten indeksten çıkmaz, sadece "URL-only" olarak

@@ -204,9 +204,12 @@ const SAYFA_YOLU = '/';
 const TAM_ADRES = PROD_KOK + '/';
 /* Önizleme dağıtımları (deploy preview / branch) dizine girmemeli. */
 const ONIZLEME = !!(process.env.CONTEXT && process.env.CONTEXT !== 'production');
-/* Demo/test yayını: DEMO_NOINDEX=1 iken sayfa hiçbir arama motoruna girmez.
-   Asıl yayına geçerken bu değişken kaldırılır (netlify.toml). */
-const DEMO = process.env.DEMO_NOINDEX === '1';
+/* GİZLİLİK KURALI (kullanıcı talimatı): bu sayfa arama motorlarında
+   GÖRÜNMEMELİ. Bu yüzden noindex VARSAYILAN davranıştır — bir bayrağın
+   "unutulmadan kalmasına" bağlı değildir. Dizine açmak isteyen, açıkça
+   YAYIN_ACIK=1 vermek zorundadır (yanlışlıkla açılma riski sıfırlanır). */
+const YAYIN_ACIK = process.env.YAYIN_ACIK === '1';
+const DEMO = process.env.DEMO_NOINDEX === '1' || !YAYIN_ACIK; /* geriye dönük uyum */
 const DIZINE_KAPALI = ONIZLEME || DEMO;
 const BASLIK = 'Bordo Tasarım Ambalaj | Kraft Çanta Fiyat Listesi';
 const ACIKLAMA =

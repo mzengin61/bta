@@ -27,6 +27,9 @@ export function cekmeceleriOlustur({ onKonfiguratorAcildi, onSepetAcildi } = {})
       const aktif = panel === ad;
       gizleSiniflari.forEach((s) => hedef.backdrop?.classList.toggle(s, !aktif));
       hedef.sheet?.classList.toggle(gizleSayfaSinifi, !aktif);
+      /* Masaüstünde panel sağdan kayar (CSS `translateX`); yön sınıfı
+         burada verilir ki CSS tek başına karar vermesin. */
+      hedef.sheet?.classList.toggle('bta-panel-acik', aktif);
     }
     document.documentElement.classList.toggle('bta-panel-open', Boolean(panel));
   }

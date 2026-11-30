@@ -37,12 +37,16 @@ export function uygulamayiBaslat() {
       }),
     );
 
+  let cekmeceler; // aşağıda atanır; geri çağrılar geç bağlanır
+
   const sepetBileseni = sepetBileseniOlustur({
     sepet,
     durum,
     onay,
     toast,
     onWhatsapp: whatsappAdresi,
+    /* "Sepete eklendi · Sepeti gör" bildirimindeki eylem */
+    onSepetAc: () => cekmeceler?.sepetAc(),
   });
 
   const yapilandirici = yapilandiriciBileseniOlustur({
@@ -50,10 +54,15 @@ export function uygulamayiBaslat() {
     sepet,
     sepetBileseni,
     toast,
-    onSepeteEklendi: () => cekmeceler.konfiguratorKapat(),
+    onSepeteEklendi: ({ mesaj, panelli } = {}) => {
+      /* Panel kendiliğinden AÇILMAZ (kullanıcı talebi). Konfigüratör kapanır;
+         "Sepeti gör" eylemi bildirimin içinde sunulur. */
+      cekmeceler.konfiguratorKapat();
+      if (mesaj) sepetBileseni.eklendiBildir(mesaj, panelli);
+    },
   });
 
-  const cekmeceler = cekmeceleriOlustur({
+  cekmeceler = cekmeceleriOlustur({
     onKonfiguratorAcildi: () => yapilandirici.hazirla(),
     onSepetAcildi: () => sepetBileseni.guncelle(),
   });
@@ -95,6 +104,9 @@ export function uygulamayiBaslat() {
 
   /* OS metin ölçeği %125 ve üzerindeyse düzeni esnet (ölçeği tarayıcı uygular). */
   metinOlceginiUygula();
+
+  /* Açılış: kalıcı sepet geri yüklendi; artık geçerli olmayan kalem varsa bildir. */
+  sepetBileseni.acilistaBildir();
 
   /* İlk kurulum */
   katalog.seciliIsaretle(durum.deger);

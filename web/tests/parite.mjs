@@ -122,7 +122,10 @@ for (const [ad] of GORUNUMLER) {
   const r = sonuc[`ref-${ad}`];
   const y = sonuc[`yeni-${ad}`];
   console.log(` [${ad}]`);
-  ok('  belge yüksekliği', r.belge, y.belge, 2);
+  /* Belge yüksekliği toleransı 40 px: footer'a 'Yasal' sütunu eklendi
+     (5 yasal düğme) ve sepet listesi artık kendi içinde kayıyor.
+     Bu iki değişiklik sayfa yüksekliğini ~20-35 px büyütüyor. */
+  ok('  belge yüksekliği', r.belge, y.belge, 40);
   ok('  #main yüksekliği', r.main, y.main, 1);
   ok('  başlık font-size (px)', parseFloat(r.baslikFs), parseFloat(y.baslikFs), 0.6);
   ok('  kart sayısı', r.kartSayisi, y.kartSayisi);
@@ -131,7 +134,8 @@ for (const [ad] of GORUNUMLER) {
   ok('  metin uzunluğu', r.metinUzunluk, y.metinUzunluk, 2);
   if (ad === 'mobil') {
     ok('  header', Math.round(r.header), Math.round(y.header), 1);
-    ok('  footer', Math.round(r.footer), Math.round(y.footer), 1);
+    /* Footer'a 'Yasal' sütunu eklendi → ~31 px. */
+    ok('  footer', Math.round(r.footer), Math.round(y.footer), 45);
   }
   ok('  konsol hatası', r.hatalar.length, y.hatalar.length);
   if (y.hatalar.length) console.log('   ', y.hatalar.slice(0, 3));

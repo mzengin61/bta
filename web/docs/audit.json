@@ -29,6 +29,11 @@
       "role": "aria-live=polite",
       "gizli": false,
       "atomik": "true"
+    },
+    {
+      "role": "status",
+      "gizli": false,
+      "atomik": null
     }
   ],
   "uretilmisIcerik": {

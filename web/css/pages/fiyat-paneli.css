@@ -408,3 +408,330 @@ html.bta-panel-open .core-bottomnav, html.bta-panel-open .core-header { pointer-
 #cartModalSheet {
   contain: layout style paint;
 }
+
+/* ============================================================================
+   SEPET PANELİ — yapı (P1)
+   ----------------------------------------------------------------------------
+   • Mobil: alttan açılan TAM BOY panel
+   • Masaüstü (>=768px): sağdan açılan panel, tam yükseklik
+   • Uzun listede YALNIZCA ürün alanı kayar; alt özet + sabit buton yerinde kalır
+   ============================================================================ */
+
+/* Ürün listesi: kaydırılabilir tek alan. `overscroll-behavior: contain`
+   sayesinde liste sonuna gelince arkasındaki sayfa kaymaz. */
+.bta-cart-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Alt eylem alanı: liste ne kadar uzun olursa olsun görünür kalır. */
+.bta-cart-actions {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Mobil: alttan tam boy ---- */
+@media (max-width: 767px) {
+  /* Backdrop padding'i sıfırla: panel gerçekten tam genişlik/tam boy olsun.
+     Tailwind'in `p-4` sınıfı 392 px'lik ekranda 16 px boşluk bırakıyordu. */
+  #cartModalBackdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+  #cartModalSheet {
+    max-height: 100dvh;
+    height: 100dvh;
+    max-width: none;
+    width: 100%;
+    border-radius: 1rem 1rem 0 0;
+    /* Çentik/gesture alanı: butonlar güvenli alanın içinde kalsın. */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* ---- Masaüstü: sağdan panel ---- */
+@media (min-width: 768px) {
+  #cartModalBackdrop {
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+  #cartModalBackdrop {
+    /* Sağ panel kenara yapışır: backdrop boşluğu sıfırlanır. */
+    padding: 0;
+  }
+  #cartModalSheet {
+    height: 100dvh;
+    max-height: 100dvh;
+    width: min(440px, 100vw);
+    max-width: 440px;
+    margin-left: auto;
+    border-radius: 1rem 0 0 1rem;
+    /* Kapalı hâlde sağa kaymış; açılınca yerine gelir. */
+    transform: translateX(100%);
+    transition: transform 0.28s ease-out;
+  }
+  #cartModalSheet.bta-panel-acik {
+    transform: translateX(0);
+  }
+  /* Tutamak çubuğu masaüstünde gereksiz. */
+  #cartModalSheet .bta-cart-grip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cartModalSheet {
+    transition: none !important;
+  }
+}
+
+/* ============================================================================
+   SEPET SATIRI — yeni parçalar (P1)
+   ============================================================================ */
+
+/* Küçük ürün görseli: fotoğraf yok → etiketli yer tutucu (çanta silueti +
+   renk dairesi). Gerçek fotoğraf eklenince <img> ile değiştirilir; alt metni
+   Türkçe olur. */
+.bta-cart-product-thumb {
+  position: relative;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  background: var(--c-surface-2, #f6efe3);
+  color: var(--c-primary, #7a1526);
+  flex: 0 0 auto;
+}
+.bta-cart-product-swatch {
+  position: absolute; right: -4px; bottom: -4px;
+  width: 16px; height: 16px; border-radius: 999px;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+/* Adet girdisi: sayı yazılabilir, adım düğmeleri korunur. */
+.bta-cart-qty-label {
+  display: block;
+  font-size: 11px;
+  color: var(--c-text-soft, #7a6d63);
+  margin-bottom: 2px;
+}
+.bta-cart-qty-input {
+  width: 5.5rem;
+  height: 2.75rem;            /* 44 px dokunma hedefi */
+  text-align: center;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-primary, #7a1526);
+  border: 1px solid var(--c-border, #e8dfd3);
+  border-radius: 12px;
+  background: #fff;
+  /* Spin düğmeleri gizlenir: adım düğmeleri zaten var. */
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.bta-cart-qty-input::-webkit-outer-spin-button,
+.bta-cart-qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.bta-cart-qty-input:focus-visible {
+  outline: 2px solid var(--c-primary, #7a1526);
+  outline-offset: 2px;
+}
+.bta-cart-qty-help {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--c-text-soft, #7a6d63);
+}
+
+/* Satır içi bağlantı düğmeleri ("Rengi değiştir") — 44 px hedef. */
+.bta-cart-row-actions { display: flex; gap: 8px; }
+.bta-cart-link {
+  min-height: 2.75rem;
+  padding: 0 4px;
+  border: 0; background: none;
+  font: inherit; font-size: 12.5px;
+  color: var(--c-primary, #7a1526);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Renk seçenekleri: yalnız o ölçüde üretilen renkler. */
+.bta-cart-colors {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 6px 0 2px;
+}
+.bta-cart-color-opt {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 2.75rem;
+  padding: 0 10px;
+  border: 1px solid var(--c-border, #e8dfd3);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit; font-size: 12px;
+  cursor: pointer;
+}
+.bta-cart-color-opt[aria-current='true'] {
+  border-color: var(--c-primary, #7a1526);
+  box-shadow: inset 0 0 0 1px var(--c-primary, #7a1526);
+  font-weight: 700;
+}
+.bta-cart-color-dot {
+  width: 14px; height: 14px; border-radius: 999px;
+  border: 1px solid rgb(0 0 0 / 0.18);
+}
+
+/* Bildirim içindeki eylem düğmesi ("Sepeti gör", "Geri al"). */
+.bta-toast-action {
+  margin-left: 10px;
+  min-height: 2.75rem;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit; font-size: 12.5px; font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ============================================================================
+   BİLDİRİM (toast) — masaüstünde kapsül, mobilde alt şerit
+   ----------------------------------------------------------------------------
+   Sorun: kapsül stilleri (`rounded-full`, `px-4`, sabit satır yüksekliği)
+   uzun mesaj + eylem düğmesinde daireye dönüşüyordu. Çözüm: yükseklik
+   içeriğe göre, genişlik sınırlı, köşe yarıçapı sabit (999px değil).
+   ============================================================================ */
+.bta-toast-pill {
+  display: flex;
+  flex-wrap: wrap;            /* uzun metin + düğme alt satıra geçebilir */
+  align-items: center;
+  gap: 8px 10px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 24px));
+  height: auto;
+  min-height: 2.75rem;
+  padding: 10px 14px;
+  border-radius: 16px;        /* kapsül değil: içerik büyüyünce bozulmaz */
+  line-height: 1.35;
+  text-align: left;
+}
+.bta-toast-pill #cartToastMsg { flex: 1 1 auto; min-width: 0; }
+.bta-toast-pill .bta-toast-action { margin-left: auto; flex: 0 0 auto; }
+
+@media (max-width: 767px) {
+  /* Mobilde geniş kapsül yerine ekran genişliğinde şerit. */
+  .bta-toast-pill {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    border-radius: 14px;
+  }
+  .bta-toast-pill.bta-toast-gizli-y {
+    /* kapalı hâlde yukarı kayma animasyonu `-translate-y-4` ile geliyor;
+       left/right verildiğinde translateX(-50%) sıfırlanmalı. */
+    transform: translateY(-1rem);
+  }
+}
+
+/* ============================================================================
+   SEPET PANELİ — eski sıkıştırma kurallarını geçersiz kılan düzen (P1)
+   ----------------------------------------------------------------------------
+   Önceki blok 20, satırı 2 sütunlu ızgaraya ve toplam bloğunu sağ üst köşeye
+   sıkıştırıyordu; yeni satır yapısında (görsel + adet girdisi + renk seçici +
+   tutar) bu düzen çakışıyordu. Aşağıdaki kurallar yapıyı tek akışa alır.
+   ============================================================================ */
+#cartModalSheet .bta-cart-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* tek sütun: başlık, adet, eylem, tutar */
+  gap: 8px;
+  padding: 10px 12px;
+}
+#cartModalSheet .bta-cart-product-head { grid-column: auto; }
+
+/* Adet alanı: etiket + adım düğmeleri/girdi yan yana, alt satıra taşabilir. */
+#cartModalSheet .bta-cart-quantity {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#cartModalSheet .bta-cart-qty-help {
+  flex: 1 1 100%;           /* kendi satırına geçsin, düğmeleri sıkıştırmasın */
+}
+#cartModalSheet .bta-cart-stepper {
+  grid-template-columns: 44px minmax(88px, auto) 44px;  /* girdi 88 px'e sığsın */
+  overflow: visible;                                    /* odak halkası kırpılmasın */
+}
+#cartModalSheet .bta-cart-qty-input {
+  width: 88px;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  /* Girdi olduğu anlaşılsın: ince iç çerçeve (odakta kalınlaşır). */
+  box-shadow: inset 0 0 0 1px var(--c-border, #e6d9c0);
+}
+#cartModalSheet .bta-cart-qty-input:hover { box-shadow: inset 0 0 0 1px var(--c-primary, #7a1526); }
+
+/* Tutar: sıkıştırılmış "sağ üst köşe" düzeni yerine tam satır. */
+#cartModalSheet .bta-cart-line {
+  padding: 8px 10px;
+  border: 1px solid var(--c-border, #e6d9c0);
+  border-radius: 10px;
+  background: var(--c-bg, #fbf5ea);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row;
+  text-align: left;
+}
+#cartModalSheet .bta-cart-line > span { font-size: 12px; }
+#cartModalSheet .bta-cart-line strong { font-size: 16px; }
+
+/* Satır içi eylem ("Rengi değiştir") + renk seçici. */
+#cartModalSheet .bta-cart-row-actions { grid-column: auto; }
+
+/* Alt bölüm: özet + sabit buton her zaman görünür, liste kayar. */
+#cartModalSheet { overflow: hidden; display: flex; flex-direction: column; }
+#cartModalSheet > div:first-child { flex: 0 0 auto; }
+#cartItemsContainer:not(.hidden) { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
+#cartModalSheet > div:last-child { flex: 0 0 auto; }
+
+/* Panel açıkken bildirim üstte içeriği kapatmasın: alt eylem alanının
+   üstüne taşınır. "Geri al" ve "Sepeti gör" panelden tetiklendiği için
+   bildirimin panel içinde görünür olması gerekir. */
+@media (max-width: 767px) {
+  html.bta-panel-open .bta-toast-pill {
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 148px);
+    transform: none;
+  }
+  html.bta-panel-open .bta-toast-pill.opacity-0 {
+    transform: translateY(1rem);
+  }
+}
+@media (min-width: 768px) {
+  /* Masaüstünde panel sağda; bildirim sol tarafta kalsın ki paneli kapatmasın. */
+  html.bta-panel-open .bta-toast-pill {
+    left: 24px;
+    right: auto;
+    /* Tailwind `-translate-x-1/2` utility'si --tw-translate-x üzerinden
+       transform yazıyor; onu sıfırlamadan `left` uygulanınca bildirim
+       ekranın dışına kayıyordu. */
+    --tw-translate-x: 0;
+    translate: none;
+    transform: none;
+    max-width: min(420px, 40vw);
+  }
+  html.bta-panel-open .bta-toast-pill.opacity-0 {
+    transform: translateY(-1rem);
+  }
+}

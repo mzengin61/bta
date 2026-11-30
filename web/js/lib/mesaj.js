@@ -1,58 +1,103 @@
 /**
- * js/lib/mesaj.js — WhatsApp sipariş metni (saf fonksiyon, DOM yok)
- * Sepet boşsa aktif konfigürasyon, doluysa tüm kalemler özetlenir.
+ * ============================================================================
+ *  js/lib/mesaj.js — WhatsApp sipariş/teklif metni (saf fonksiyon, DOM yok)
+ * ============================================================================
+ *  KURAL: Bu dosya HESAP YAPMAZ. Tüm tutarlar `sepet-hesap.js`'ten gelir;
+ *  ekrandaki sepet paneli ile buradaki metin aynı fonksiyonu çağırır.
+ *
+ *  Müşteri alanı bilinçli olarak KISA: yalnızca "Ad / Firma" ve "İl / İlçe".
+ *  T.C. kimlik no, vergi no ve açık adres İSTENMEZ — bunlar WhatsApp'ta
+ *  yazışma sırasında, gerektiğinde istenir (ilk mesajda kişisel veri toplama).
+ * ============================================================================
  */
-import { kdvDahildenAyristir, paraBicimle } from './para.js';
+import { paraBicimle } from './para.js';
 import { renkBul } from '../data/renkler.js';
+import { sepetHesabi, satirHesabi } from './sepet-hesap.js';
 
 const NUMARA_EMOJI = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
 
-const BASLIK = 'Merhaba, Bordo Tasarım Ambalaj web siteniz üzerinden sipariş vermek istiyorum.';
-const KAPANIS =
-  '📍 Teslimat ve Fatura Bilgileri:\nİsim / Firma: \nTeslimat Adresi: \nVergi No / T.C.: \n\n' +
-  'Siparişi onaylamak ve kargo/termin bilgisi almak istiyorum. Teşekkürler!';
+/**
+ * Satış modeli. KARAR 1 gelene kadar `fiyatli`.
+ *   'fiyatli' → tutarlar ve KDV yazılır, başlık "SİPARİŞ ÖZETİ"
+ *   'teklif'  → tutar/KDV HİÇ yazılmaz, başlık "TEKLİF LİSTESİ"
+ * @type {'fiyatli'|'teklif'}
+ */
+export const SATIS_MODELI = 'fiyatli';
 
-function satirMetni(sira, { l, w, h, renkId, birimFiyat, adet }) {
+const BASLIK = {
+  fiyatli: 'Merhaba, Bordo Tasarım Ambalaj web siteniz üzerinden sipariş vermek istiyorum.',
+  teklif: 'Merhaba, Bordo Tasarım Ambalaj web sitenizdeki ürünler için teklif istiyorum.',
+};
+
+const OZET_BASLIK = { fiyatli: '🛍️ SİPARİŞ ÖZETİ:', teklif: '🛍️ TEKLİF LİSTESİ:' };
+
+/* Müşteri alanı: iki satır, ikisi de boş bırakılabilir. */
+const MUSTERI_ALANI =
+  '👤 Ad / Firma: \n📍 İl / İlçe: \n\n';
+
+const KAPANIS = {
+  fiyatli: 'Siparişi onaylamak ve kargo/termin bilgisi almak istiyorum. Teşekkürler!',
+  teklif: 'Fiyat ve termin bilgisi almak istiyorum. Teşekkürler!',
+};
+
+/** Bir sepet satırının metni. */
+function satirMetni(sira, kalem, model) {
   const numara = NUMARA_EMOJI[sira] ?? `${sira + 1}.`;
-  /* Sayfadaki sepet paneliyle aynı hesap: birim fiyat KDV DAHİL,
-     satır tutarı da KDV dahil. Kuruş hassasiyeti için satirTutari(). */
-  const tutar = Math.round(birimFiyat * adet * 100) / 100;
+  const renk = renkBul(kalem.renkId)?.ad ?? kalem.renkId;
+  const olcu = `${kalem.l} × ${kalem.w} × ${kalem.h} cm`;
+  if (model === 'teklif') {
+    return `${numara} ${olcu} — ${renk}\n   Adet: ${kalem.adet}`;
+  }
+  const h = satirHesabi(kalem);
   return (
-    `${numara} ${l} × ${w} × ${h} cm - ${renkBul(renkId).ad}\n` +
-    `   Adet: ${adet} Adet | Birim (KDV Dahil): ${paraBicimle(birimFiyat)} | Tutar: ${paraBicimle(tutar)}`
+    `${numara} ${olcu} — ${renk}\n` +
+    `   Adet: ${kalem.adet} | Birim (KDV Dahil): ${paraBicimle(h.birimFiyat)} | Tutar: ${paraBicimle(h.kdvDahil)}`
   );
 }
 
 /**
- * @param {{kalemler: {l:number,w:number,h:number,renkId:string,birimFiyat:number,adet:number}[],
- *          aktif: {l:number,w:number,h:number,renkId:string,birimFiyat:number,adet:number}}} girdi
+ * @param {{kalemler: Array<object>, aktif?: object, model?: 'fiyatli'|'teklif'}} girdi
  * @returns {string}
  */
-export function siparisMesaji({ kalemler, aktif }) {
+export function siparisMesaji({ kalemler, aktif, model = SATIS_MODELI }) {
   const dolu = Array.isArray(kalemler) && kalemler.length > 0;
-  const satirlar = dolu ? kalemler : [aktif];
+  const satirlar = dolu ? kalemler : aktif ? [aktif] : [];
+  if (satirlar.length === 0) return '';
 
-  const govde = satirlar.map((k, i) => satirMetni(i, k)).join('\n');
-  const adet = satirlar.reduce((t, k) => t + k.adet, 0);
-  /* Yuvarlama tek yerde: satır tutarlarının toplamı ile genel toplam
-     kuruş farkı vermesin (kayan nokta). */
-  const net = Math.round(satirlar.reduce((t, k) => t + k.birimFiyat * k.adet, 0) * 100) / 100;
-  /* TEK KAYNAK: sepet satırlarının birim fiyatı KDV DAHİL tutardır.
-     Panelde gösterilen matrah ve KDV de aynı tutardan ayrıştırılır.
-     Böylece kart fiyatı × adet = panel toplamı = WhatsApp toplamı olur. */
-  const { net: araToplam, kdv, toplam } = kdvDahildenAyristir(net);
+  const govde = satirlar.map((k, i) => satirMetni(i, k, model)).join('\n');
+  const toplamAdet = satirlar.reduce((t, k) => t + (Number(k.adet) || 0), 0);
 
-  return (
-    `${BASLIK}\n\n` +
-    `🛍️ SİPARİŞ ÖZETİ:\n` +
-    `───────────────────────\n` +
-    `${govde.trim()}\n` +
-    `───────────────────────\n` +
-    `📦 Toplam Kalem: ${satirlar.length} Farklı Ölçü\n` +
-    `📊 Toplam Adet: ${adet} Adet\n` +
-    `💰 ARA TOPLAM (KDV Hariç): ${paraBicimle(araToplam)}\n` +
-    `KDV (%20): ${paraBicimle(kdv)}\n` +
-    `💵 GENEL TOPLAM (KDV Dahil): ${paraBicimle(toplam)}\n\n` +
-    KAPANIS
-  );
+  const parcalar = [
+    BASLIK[model],
+    '',
+    OZET_BASLIK[model],
+    '───────────────────────',
+    govde.trim(),
+    '───────────────────────',
+    `📦 Kalem: ${satirlar.length} farklı ölçü`,
+    `📊 Toplam Adet: ${toplamAdet} Adet`,
+  ];
+
+  if (model === 'fiyatli') {
+    const h = sepetHesabi(satirlar);
+    parcalar.push(
+      `💰 Ara Toplam (KDV Hariç): ${paraBicimle(h.matrah)}`,
+      `KDV (%20): ${paraBicimle(h.kdv)}`,
+      `💵 GENEL TOPLAM (KDV Dahil): ${paraBicimle(h.toplam)}`,
+    );
+  }
+
+  parcalar.push('', MUSTERI_ALANI + KAPANIS[model]);
+  return parcalar.join('\n');
+}
+
+/**
+ * WhatsApp adresi — metin `encodeURIComponent` ile kodlanır.
+ * Çok kalemli sepette uzunluk artar; adres tarayıcı sınırının altında kalır
+ * (test: web/tests/sepet.mjs → "uzun sepet linki").
+ * @param {string} metin
+ * @param {string} numara  uluslararası, yalnız rakam
+ */
+export function whatsappAdresi(metin, numara) {
+  return `https://wa.me/${numara}?text=${encodeURIComponent(metin)}`;
 }

@@ -1,156 +1,315 @@
 /**
  * ============================================================================
- *  js/config/sepet.js  —  Sepet verisi + localStorage kalıcılığı
+ *  js/config/sepet.js  —  Sepet VERİ MODELİ (DOM yok)
  * ============================================================================
- *  Fiyat YAZMAZ: tüm tutarlar js/data/fiyatlar.js matrisinden gelir.
- *  Sepet satırı: { id, l, w, h, renkId, birimFiyat, adet }
+ *  Fiyat YAZMAZ. Birim fiyat her zaman js/data/fiyatlar.js matrisinden,
+ *  js/lib/sepet-hesap.js üzerinden okunur.
  *
- *  Başlangıç sepeti de fiyat dosyasından hesaplanır (aşağıdaki BASLANGIC_SEPETI),
- *  böylece "sabit fiyat yazılı sepet" sorunu ortadan kalkar.
+ *  KALICILIK (localStorage `bta_sepet_v1`):
+ *    Saklanan:  { l, w, h, renkId, adet }   ← yalnız bunlar
+ *    Saklanmaz: birimFiyat, tutar, id
+ *  Neden: fiyat listesi değişirse eski oturumdan gelen sepet eski fiyatı
+ *  taşımamalı; sayfa açılışında fiyat YENİDEN hesaplanır. Kimlik (id) her
+ *  açılışta üretilir, böylece "aynı ürün iki satır" durumu oluşamaz.
+ *
+ *  Depolama kapalıysa (private mod, kota, engel) sessizce bellekte çalışır:
+ *  `depolamaVar === false`. Hiçbir yerde istisna fırlatılmaz.
+ * ============================================================================
  */
-import { olcuBulBoyut, ADET } from '../data/fiyatlar.js';
+import { ADET, olcuBulBoyut } from '../data/fiyatlar.js';
 import { renkBul, renkVaryanti } from '../data/renkler.js';
-/*
- * KALICILIK NOTU: Referans sürümde sepet yalnız bellektedir (sayfa yenilenince
- * sıfırlanır). Parite korunur; örnek sepet ilk açılışta fiyat matrisinden üretilir.
- * Kalıcı sepet gerekirse js/lib/depo.js üzerinden `depo.yaz/oku('bta_sepet_v1', ...)`
- * çağrıları `bildir` ve başlangıç bloğuna eklenir.
- */
+import {
+  guncelBirimFiyat,
+  adediNormalizeEt,
+  adetArtir,
+  adetAzalt,
+  sepetHesabi as sepetOzeti,
+} from '../lib/sepet-hesap.js';
 
-/**
- * İlk açılışta gösterilen örnek sepet.
- * Fiyatlar burada YAZILMAZ; ölçü + renk + adet verilir, tutar fiyat matrisinden okunur.
- */
-/* Varsayılan sepet BOŞ. Daha önce burada 2 örnek kalem (350 adet / 1.914,00 ₺)
-   duruyordu; ziyaretçi sayfayı ilk açtığında kendi seçmediği bir sipariş
-   görüyordu. Örnek veri gerekiyorsa yalnız test ortamında enjekte edilmeli. */
-const BASLANGIC_SEPETI = [];
+const DEPO_ANAHTARI = 'bta_sepet_v1';
+/** Şema sürümü: kalıcı veri biçimi değişirse artırılır, eski kayıt atılır. */
+const SEMA_SURUMU = 1;
 
-/** Başlangıç sepetini fiyat matrisinden üretir. */
-function baslangicSepeti() {
-  return BASLANGIC_SEPETI.map((satir, i) => {
-    const olcu = olcuBulBoyut(...satir.boyut);
-    const renk = renkBul(satir.renkId);
-    return {
-      id: `item_init_${i + 1}`,
-      l: satir.boyut[0],
-      w: satir.boyut[1],
-      h: satir.boyut[2],
-      renkId: renk.id,
-      birimFiyat: olcu ? olcu.fiyatlar[renkVaryanti(renk.id)] ?? olcu.fiyatlar.kraft : 0,
-      adet: satir.adet,
-    };
-  });
+/* ---------------------------------------------------------------------------
+ *  Depolama sarmalayıcı — hiçbir koşulda hata fırlatmaz
+ * ------------------------------------------------------------------------- */
+function depoOlustur() {
+  let depo = null;
+  try {
+    depo = window.localStorage;
+    const test = '__bta_probe__';
+    depo.setItem(test, '1');
+    depo.removeItem(test);
+  } catch {
+    depo = null;
+  }
+  return {
+    get var() {
+      return depo !== null;
+    },
+    oku() {
+      if (!depo) return null;
+      try {
+        const ham = depo.getItem(DEPO_ANAHTARI);
+        return ham ? JSON.parse(ham) : null;
+      } catch {
+        return null;
+      }
+    },
+    yaz(deger) {
+      if (!depo) return false;
+      try {
+        depo.setItem(DEPO_ANAHTARI, JSON.stringify(deger));
+        return true;
+      } catch {
+        /* Kota dolu / depolama kapatıldı → sepet bellekte yaşamaya devam eder. */
+        return false;
+      }
+    },
+    sil() {
+      if (!depo) return;
+      try {
+        depo.removeItem(DEPO_ANAHTARI);
+      } catch {
+        /* yoksay */
+      }
+    },
+  };
 }
 
-/** Sepet satırının birim fiyatını fiyat matrisinden tazeler (fiyat değişince). */
-export function birimFiyatiTazele(kalem) {
-  const olcu = olcuBulBoyut(kalem.l, kalem.w, kalem.h);
-  if (!olcu) return kalem;
-  const fiyat = olcu.fiyatlar[renkVaryanti(kalem.renkId)];
-  if (typeof fiyat === 'number') kalem.birimFiyat = fiyat;
-  return kalem;
-}
+let sayac = 0;
+const yeniId = () => `k_${Date.now().toString(36)}_${(sayac += 1).toString(36)}`;
 
 /**
- * @typedef {{id:string, l:number, w:number, h:number, renkId:string, birimFiyat:number, adet:number}} SepetKalemi
+ * Kayıtlı sepeti güncel fiyat listesine göre yeniden kurar.
+ * Geçersiz kalemler (ölçü kalkmış / renk üretilmiyor) atılır ve raporlanır.
+ *
+ * @returns {{kalemler:Array<object>, atilan:Array<{l:number,w:number,h:number,renkId:string,sebep:string}>}}
  */
+function kayittanKur(kayit) {
+  const kalemler = [];
+  const atilan = [];
+  const liste = Array.isArray(kayit?.kalemler) ? kayit.kalemler : [];
+  const gorulen = new Set();
+
+  for (const ham of liste) {
+    const l = Number(ham?.l);
+    const w = Number(ham?.w);
+    const h = Number(ham?.h);
+    const renkId = String(ham?.renkId ?? '');
+    const anahtar = `${l}x${w}x${h}|${renkId}`;
+    if (gorulen.has(anahtar)) continue; /* aynı ürün iki satır olamaz */
+    gorulen.add(anahtar);
+
+    const fiyat = guncelBirimFiyat(l, w, h, renkId);
+    if (!fiyat.gecerli) {
+      atilan.push({ l, w, h, renkId, sebep: fiyat.sebep });
+      continue;
+    }
+    const { adet } = adediNormalizeEt(ham?.adet);
+    kalemler.push({ id: yeniId(), l, w, h, renkId, birimFiyat: fiyat.birimFiyat, adet });
+  }
+  return { kalemler, atilan };
+}
 
 export function sepetOlustur() {
-  /** @type {SepetKalemi[]} */
-  let kalemler = [];
-
-  // Başlangıç sepeti: ölçü + renk + adet → tutarlar fiyat matrisinden gelir.
-  kalemler = baslangicSepeti();
-
+  const depo = depoOlustur();
   const dinleyiciler = new Set();
-  const bildir = () => {
-    dinleyiciler.forEach((fn) => fn(kalemler));
+
+  /* ---- Başlangıç: kayıt varsa kur, yoksa BOŞ ---- */
+  const { kalemler: baslangic, atilan } = kayittanKur(depo.oku());
+  /** @type {Array<{id:string,l:number,w:number,h:number,renkId:string,birimFiyat:number,adet:number}>} */
+  let kalemler = baslangic;
+  /** Son açılışta düşürülen kalemler (arayüz "bildir" için okur, sonra temizler). */
+  let sonAtilanlar = atilan;
+  /** Geri al için tutulan son çıkarma kaydı. */
+  let geriAlinabilir = null;
+
+  const yaz = () => {
+    depo.yaz({
+      surum: SEMA_SURUMU,
+      kalemler: kalemler.map(({ l, w, h, renkId, adet }) => ({ l, w, h, renkId, adet })),
+    });
+  };
+  const bildir = (olay) => {
+    yaz();
+    dinleyiciler.forEach((fn) => fn(kalemler, olay));
   };
 
   return {
     get kalemler() {
       return kalemler;
     },
+    /** Depolama kullanılabiliyor mu? (arayüz "sepetiniz kaydedilemedi" notu için) */
+    get depolamaVar() {
+      return depo.var;
+    },
+    /** Açılışta düşürülen kalemler + bayrak; okunduktan sonra null'lanır. */
+    atilanlariAl() {
+      const liste = sonAtilanlar;
+      sonAtilanlar = [];
+      return liste;
+    },
 
-    /** @param {(kalemler:SepetKalemi[])=>void} fn */
     dinle(fn) {
       dinleyiciler.add(fn);
       return () => dinleyiciler.delete(fn);
     },
 
     /**
-     * Aynı ölçü + renk varsa adedi artırır, yoksa yeni satır ekler.
-     * @param {SepetKalemi} yeni
+     * Aynı ölçü + renk varsa adedi artırır, yoksa yeni satır açar.
+     * Fiyat, listeye girme anında matristen okunur (arayüzden gelmez).
+     * @returns {{eklendi:boolean, birlesik:boolean, adet:number, sebep?:string, uyari?:object}}
      */
-    ekle(yeni) {
+    ekle({ l, w, h, renkId, adet }) {
+      const fiyat = guncelBirimFiyat(l, w, h, renkId);
+      if (!fiyat.gecerli) return { eklendi: false, birlesik: false, adet: 0, sebep: fiyat.sebep };
+
+      const normal = adediNormalizeEt(adet);
       const varOlan = kalemler.find(
-        (k) => k.l === yeni.l && k.w === yeni.w && k.h === yeni.h && k.renkId === yeni.renkId,
+        (k) => k.l === l && k.w === w && k.h === h && k.renkId === renkId,
       );
+
       if (varOlan) {
-        varOlan.adet += yeni.adet;
-        varOlan.birimFiyat = yeni.birimFiyat;
-      } else {
-        kalemler.push({ ...yeni, id: `item_${Date.now()}` });
+        const birlesikAdet = varOlan.adet + normal.adet;
+        kalemler = kalemler.map((k) =>
+          k.id === varOlan.id
+            ? { ...k, adet: birlesikAdet, birimFiyat: fiyat.birimFiyat }
+            : k,
+        );
+        bildir({ tip: 'birlesik', id: varOlan.id });
+        return { eklendi: true, birlesik: true, adet: birlesikAdet, uyari: normal.duzeltildi ? normal : undefined };
       }
-      bildir();
+
+      const kalem = {
+        id: yeniId(),
+        l, w, h,
+        renkId,
+        birimFiyat: fiyat.birimFiyat,
+        adet: normal.adet,
+      };
+      kalemler = [...kalemler, kalem];
+      bildir({ tip: 'eklendi', id: kalem.id });
+      return {
+        eklendi: true,
+        birlesik: false,
+        adet: kalem.adet,
+        uyari: normal.duzeltildi ? normal : undefined,
+      };
     },
 
-    /** @param {string} id */
-    cikar(id) {
+    /**
+     * Adet değiştirir. Geçersiz girdi SESSİZCE yutulmaz: normalize edilip
+     * raporlanır, böylece arayüz kısa uyarı gösterebilir.
+     * @returns {{degisti:boolean, adet:number, duzeltildi:boolean, sebep:string}}
+     */
+    adetAyarla(id, hamAdet) {
+      const kalem = kalemler.find((k) => k.id === id);
+      if (!kalem) return { degisti: false, adet: 0, duzeltildi: false, sebep: 'yok' };
+      const normal = adediNormalizeEt(hamAdet);
+      if (normal.adet === kalem.adet) {
+        return { degisti: false, adet: kalem.adet, duzeltildi: normal.duzeltildi, sebep: normal.sebep };
+      }
+      kalemler = kalemler.map((k) => (k.id === id ? { ...k, adet: normal.adet } : k));
+      bildir({ tip: 'adet', id });
+      return { degisti: true, adet: normal.adet, duzeltildi: normal.duzeltildi, sebep: normal.sebep };
+    },
+
+    /** Bir adım artır (50'lik). */
+    adetArtir(id) {
+      const kalem = kalemler.find((k) => k.id === id);
+      if (!kalem) return null;
+      return this.adetAyarla(id, adetArtir(kalem.adet));
+    },
+
+    /** Bir adım azalt; alt sınırdayken null döner (arayüz silme akışına geçer). */
+    adetAzalt(id) {
+      const kalem = kalemler.find((k) => k.id === id);
+      if (!kalem) return null;
+      const yeni = adetAzalt(kalem.adet);
+      if (yeni === null) return null;
+      return this.adetAyarla(id, yeni);
+    },
+
+    /**
+     * Kalemi siler ve geri alınabilir kayıt bırakır.
+     * @returns {{silindi:boolean, kayit:object|null}}
+     */
+    cikar(id, { geriAlinabilir: tut = true } = {}) {
+      const kalem = kalemler.find((k) => k.id === id);
+      if (!kalem) return { silindi: false, kayit: null };
+      const konum = kalemler.indexOf(kalem);
       kalemler = kalemler.filter((k) => k.id !== id);
-      bildir();
+      const kayit = tut ? { kalem: { ...kalem }, konum } : null;
+      geriAlinabilir = kayit;
+      bildir({ tip: 'silindi', id });
+      return { silindi: true, kayit };
+    },
+
+    /** Son silinen kalemi aynı sıraya geri koyar. */
+    geriAl(istek) {
+      const kayit = istek ?? geriAlinabilir;
+      if (!kayit?.kalem) return false;
+      const { kalem, konum } = kayit;
+      /* Aradan geçen sürede fiyat değişmiş olabilir → güncel fiyatla dön. */
+      const fiyat = guncelBirimFiyat(kalem.l, kalem.w, kalem.h, kalem.renkId);
+      if (!fiyat.gecerli) return false;
+      const geri = { ...kalem, birimFiyat: fiyat.birimFiyat, id: yeniId() };
+      const kopya = [...kalemler];
+      kopya.splice(Math.min(konum ?? kopya.length, kopya.length), 0, geri);
+      kalemler = kopya;
+      geriAlinabilir = null;
+      bildir({ tip: 'geri-alindi', id: geri.id });
+      return true;
+    },
+
+    /** Kalemin rengini değiştirir (aynı ölçüde üretilen renklerden biriyle). */
+    renkDegistir(id, renkId) {
+      const kalem = kalemler.find((k) => k.id === id);
+      if (!kalem) return { degisti: false, sebep: 'kalem-yok' };
+      const fiyat = guncelBirimFiyat(kalem.l, kalem.w, kalem.h, renkId);
+      if (!fiyat.gecerli) return { degisti: false, sebep: fiyat.sebep };
+      /* Aynı ölçü+renk başka satırda varsa satırlar birleşir (tekrar satır yok). */
+      const cakisan = kalemler.find(
+        (k) => k.id !== id && k.l === kalem.l && k.w === kalem.w && k.h === kalem.h && k.renkId === renkId,
+      );
+      if (cakisan) {
+        kalemler = kalemler
+          .filter((k) => k.id !== id)
+          .map((k) =>
+            k.id === cakisan.id ? { ...k, adet: k.adet + kalem.adet, birimFiyat: fiyat.birimFiyat } : k,
+          );
+        bildir({ tip: 'birlesti', id: cakisan.id });
+        return { degisti: true, sebep: 'birlesti' };
+      }
+      kalemler = kalemler.map((k) =>
+        k.id === id ? { ...k, renkId, birimFiyat: fiyat.birimFiyat } : k,
+      );
+      bildir({ tip: 'renk', id });
+      return { degisti: true, sebep: 'tamam' };
     },
 
     temizle() {
       kalemler = [];
-      bildir();
+      geriAlinabilir = null;
+      bildir({ tip: 'temizlendi' });
     },
 
-    /**
-     * Adet değiştirir; alt sınırın altına inmez.
-     * @returns {boolean} değişti mi
-     */
-    adetAyarla(id, adet) {
-      const kalem = kalemler.find((k) => k.id === id);
-      if (!kalem) return false;
-      const yeni = Math.max(ADET.altSinir, adet);
-      if (yeni === kalem.adet) return false;
-      /* Değişmez güncelleme: kaynak satır mutasyona uğramaz (guide: js/js §1 —
-         `.with()` yerine indeksli kopya; dizi referansı yenilenir). */
-      kalemler = kalemler.with(kalemler.indexOf(kalem), { ...kalem, adet: yeni });
-      bildir();
-      return true;
-    },
-
-    /** Fiyat matrisi değiştiğinde tüm satırları tazeler. */
+    /** Fiyat matrisi değiştiğinde tüm satırları güncel fiyatla tazeler. */
     fiyatlariTazele() {
-      kalemler = kalemler.map(birimFiyatiTazele);
-      bildir();
+      kalemler = kalemler.map((k) => {
+        const f = guncelBirimFiyat(k.l, k.w, k.h, k.renkId);
+        return f.gecerli ? { ...k, birimFiyat: f.birimFiyat } : k;
+      });
+      bildir({ tip: 'tazele' });
     },
 
     ozet() {
-      const kalemSayisi = kalemler.length;
-      /* Kural: skaler toplama (adet/net) bilinçli olarak `.reduce()` kalır —
-         guide: js/js §1 "DO NOT replace .reduce() accumulators that compute
-         scalar aggregations". Yalnız toplam adet gerektiğinde tek geçiş. */
-      const adet = kalemler.reduce((t, k) => t + k.adet, 0);
-      const net = Math.round(kalemler.reduce((t, k) => t + k.birimFiyat * k.adet, 0) * 100) / 100;
-      return { kalemSayisi, adet, net };
+      return sepetOzeti(kalemler);
     },
 
-    /**
-     * Ölçüye göre gruplanmış satırlar — `Object.groupBy()` (guide: js/js §1).
-     * Dönen nesne null-prototype'tır: `hasOwnProperty` yok, `Object.hasOwn()` kullan.
-     * Kütüphane yüzeyi küçük kalsın diye dışa açık tutulur; `ozet()` hâlâ
-     * skaler `.reduce()` kullanır (guide'ın istisnası).
-     * @returns {Record<string, Array<object>>}
-     */
     olcuyaGoreGrupla() {
       const anahtar = (k) => `${k.l}×${k.w}×${k.h}`;
-      /* `Object.groupBy()` (ES2024) varsa o kullanılır; yoksa aynı sözleşmeyi
-         (null-prototype nesne) sağlayan tek geçişli yedek devreye girer.
-         Böylece eski tarayıcı/çalışma zamanlarında da özellik sessizce düşmez. */
       if (typeof Object.groupBy === 'function') return Object.groupBy(kalemler, anahtar);
       const gruplar = Object.create(null);
       for (const kalem of kalemler) {

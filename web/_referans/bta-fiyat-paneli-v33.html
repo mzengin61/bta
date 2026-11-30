@@ -3814,7 +3814,7 @@ html.bta-panel-open .core-bottomnav, html.bta-panel-open .core-header { pointer-
 <div class="w-full bg-surface shadow-2xl flex flex-col transform transition-transform duration-300 ease-out pb-safe relative max-w-[420px] max-h-[88vh] overflow-y-auto rounded-2xl translate-y-full" id="orderModalSheet">
 <!-- Drawer Header & Drag handle -->
 <div class="px-5 pt-3 pb-2 flex flex-col items-center border-b border-outline-variant/30 sticky top-0 bg-surface z-10">
-<div class="w-12 h-1.5 rounded-full bg-outline-variant/60 mb-2"></div>
+<div class="w-12 h-1.5 rounded-full bg-outline-variant/60 mb-2 bta-cart-grip"></div>
 <div class="w-full flex items-center justify-between">
 <div class="flex flex-col">
 <span class="font-headline-sm text-[18px] text-primary font-bold">Sipariş Konfigüratörü</span>
@@ -3905,10 +3905,10 @@ html.bta-panel-open .core-bottomnav, html.bta-panel-open .core-header { pointer-
 <div class="flex flex-col gap-2">
 <button class="w-full h-12 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-[14px] font-bold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-transform" id="modalAddToCartBtn" type="button">
 <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
-<span id="modalAddToCartBtnText">Sepete Ekle &amp; Devam Et</span>
+<span id="modalAddToCartBtnText">Sepete ekle ve devam et</span>
 </button>
 <div class="grid grid-cols-2 gap-2">
-<a class="h-11 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-title-md text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition-all" href="https://wa.me/905339609391?text=Merhaba%2C%20Bordo%20Tasar%C4%B1m%20Ambalaj%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20ve%20fiyat%20almak%20istiyorum." id="modalWhatsAppBtn" target="_blank">
+<a class="h-11 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-title-md text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition-all" href="https://wa.me/905339609391?text=Merhaba%2C%20Bordo%20Tasar%C4%B1m%20Ambalaj%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20ve%20fiyat%20almak%20istiyorum." id="modalWhatsAppBtn" data-wa-siparis target="_blank">
 <svg class="w-4 h-4 fill-current" viewbox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.06-2.222-.574-1.956-.81-3.21-2.793-3.308-2.923-.097-.129-.785-1.042-.785-1.987 0-.945.495-1.408.67-1.603.177-.194.388-.243.518-.243.13 0 .258.002.372.007.12.006.279-.046.435.33.162.392.553 1.349.601 1.448.049.098.081.213.017.342-.065.13-.098.212-.194.326-.098.113-.206.253-.294.34-.1.098-.204.205-.088.405.117.199.519.855 1.112 1.382.766.68 1.411.892 1.611.99.2.1.317.088.435-.048.117-.137.502-.585.637-.785.134-.199.271-.167.456-.099.186.068 1.178.556 1.379.657.202.1.336.149.385.234.05.084.05.49-.094.894z"></path></svg>
 <span>Hızlı WhatsApp</span>
 </a>
@@ -3928,7 +3928,7 @@ html.bta-panel-open .core-bottomnav, html.bta-panel-open .core-header { pointer-
 <div class="w-full bg-surface shadow-2xl flex flex-col transform transition-transform duration-300 ease-out pb-safe relative max-w-[440px] max-h-[90vh] rounded-2xl translate-y-full" id="cartModalSheet">
 <!-- Cart Drawer Header -->
 <div class="px-5 pt-3 pb-3 flex flex-col items-center border-b border-outline-variant/30 bg-surface-container-lowest rounded-t-2xl">
-<div class="w-12 h-1.5 rounded-full bg-outline-variant/60 mb-2"></div>
+<div class="w-12 h-1.5 rounded-full bg-outline-variant/60 mb-2 bta-cart-grip"></div>
 <div class="w-full flex items-center justify-between">
 <div class="flex items-center gap-2">
 <div class="w-8 h-8 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center">
@@ -3951,7 +3951,7 @@ html.bta-panel-open .core-bottomnav, html.bta-panel-open .core-header { pointer-
 </div>
 <p class="font-headline-sm text-[16px] font-bold text-primary">Sepetiniz Boş</p>
 <p class="text-[12px] text-on-surface-variant max-w-[240px] mt-1 mb-3">Katalogdan ihtiyacınız olan ölçü ve renkleri seçerek sepetinize ekleyin.</p>
-<button class="px-4 py-2 rounded-xl bg-primary text-on-primary font-label-sm text-[12px] font-bold" id="cartEmptyConfigureBtn" type="button">Hemen Ürün Seç</button>
+<button class="px-4 py-2 rounded-xl bg-primary text-on-primary font-label-sm text-[12px] font-bold" id="cartEmptyConfigureBtn" type="button">Ölçü seç</button>
 </div>
 <!-- Cart Summary & Actions Footer -->
 <div class="p-4 bg-surface-container-low border-t border-outline-variant/30 rounded-b-2xl flex flex-col gap-3">
@@ -3960,7 +3960,7 @@ html.bta-panel-open .core-bottomnav, html.bta-panel-open .core-header { pointer-
 <!-- Action Buttons -->
 <div class="flex flex-col gap-2">
 <!-- Full WhatsApp Cart Order Button -->
-<a class="w-full h-12 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-title-md text-[14px] font-bold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-transform" href="https://wa.me/905339609391?text=Merhaba%2C%20Bordo%20Tasar%C4%B1m%20Ambalaj%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20ve%20fiyat%20almak%20istiyorum." id="cartModalWhatsAppBtn" data-cart-order target="_blank">
+<a class="w-full h-12 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-title-md text-[14px] font-bold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-transform" href="https://wa.me/905339609391?text=Merhaba%2C%20Bordo%20Tasar%C4%B1m%20Ambalaj%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20ve%20fiyat%20almak%20istiyorum." id="cartModalWhatsAppBtn" data-cart-order data-wa-siparis target="_blank">
 <svg class="w-5 h-5 fill-current" viewbox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.06-2.222-.574-1.956-.81-3.21-2.793-3.308-2.923-.097-.129-.785-1.042-.785-1.987 0-.945.495-1.408.67-1.603.177-.194.388-.243.518-.243.13 0 .258.002.372.007.12.006.279-.046.435.33.162.392.553 1.349.601 1.448.049.098.081.213.017.342-.065.13-.098.212-.194.326-.098.113-.206.253-.294.34-.1.098-.204.205-.088.405.117.199.519.855 1.112 1.382.766.68 1.411.892 1.611.99.2.1.317.088.435-.048.117-.137.502-.585.637-.785.134-.199.271-.167.456-.099.186.068 1.178.556 1.379.657.202.1.336.149.385.234.05.084.05.49-.094.894z"></path></svg>
 <span>WhatsApp ile Sipariş Ver</span>
 </a>
@@ -3973,7 +3973,7 @@ html.bta-panel-open .core-bottomnav, html.bta-panel-open .core-header { pointer-
 </div>
 </div>
 <!-- Sepet Eklendi Bildirim Toast'ı -->
-<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-primary text-on-primary px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4" id="cartToast">
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-primary text-on-primary px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4 bta-toast-pill" id="cartToast" role="status">
 <span class="material-symbols-outlined text-emerald-400 text-[18px]">check_circle</span>
 <span class="font-label-sm text-[12px] font-medium" id="cartToastMsg">Kalem sepetten silindi.</span>
 </div>
