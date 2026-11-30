@@ -187,8 +187,19 @@ ham = ham.replace(
 // (i) Yayın meta'sı — SEO + paylaşım + tarayıcı teması
 //     Bunlar olmadan site Google'da açıklamasız, WhatsApp/Facebook'ta
 //     kartpostalsız görünür. Değerler tek yerde: PROD_KOK.
-const PROD_KOK = 'https://www.btambalaj.com';
-const SAYFA_ADI = 'kraft-canta-fiyat-listesi';
+/* Adres, dağıtım ortamından gelir:
+   • Netlify build sırasında `URL` (asıl alan adı) ve `CONTEXT` (production /
+     deploy-preview / branch-deploy) enjekte edilir.
+   • `SITE_URL` ile elle ezilebilir.
+   • Hiçbiri yoksa (yerel üretim) asıl site adresi kullanılır.
+   Netlify'da site kökte yayınlandığı için yol '/', asıl sitede ise
+   '/kraft-canta-fiyat-listesi.html'. */
+const ORTAM_URL = process.env.URL || '';
+const PROD_KOK = (process.env.SITE_URL || ORTAM_URL || 'https://www.btambalaj.com').replace(/\/$/, '');
+const SAYFA_YOLU = process.env.SAYFA_YOLU || (ORTAM_URL ? '/' : '/kraft-canta-fiyat-listesi.html');
+const TAM_ADRES = PROD_KOK + (SAYFA_YOLU === '/' ? '/' : SAYFA_YOLU);
+/* Önizleme dağıtımları (deploy preview / branch) dizine girmemeli. */
+const ONIZLEME = !!(process.env.CONTEXT && process.env.CONTEXT !== 'production');
 const BASLIK = 'Bordo Tasarım Ambalaj | Kraft Çanta Fiyat Listesi';
 const ACIKLAMA =
   "Kraft çanta ve ambalaj fiyat listesi: 7 standart ölçü, 13 renk, 50'lik adım. " +
@@ -196,8 +207,8 @@ const ACIKLAMA =
 
 const metaBlok = [
   `<meta name="description" content="${ACIKLAMA}"/>`,
-  `<link rel="canonical" href="${PROD_KOK}/${SAYFA_ADI}.html"/>`,
-  '<meta name="robots" content="index,follow"/>',
+  `<link rel="canonical" href="${TAM_ADRES}"/>`,
+  `<meta name="robots" content="${ONIZLEME ? 'noindex,nofollow' : 'index,follow'}"/>`,
   `<meta name="theme-color" content="#7A1526" media="(prefers-color-scheme: light)"/>`,
   `<meta name="theme-color" content="#2B1A1E" media="(prefers-color-scheme: dark)"/>`,
   `<meta property="og:type" content="website"/>`,
@@ -205,8 +216,9 @@ const metaBlok = [
   `<meta property="og:site_name" content="Bordo Tasarım Ambalaj"/>`,
   `<meta property="og:title" content="${BASLIK}"/>`,
   `<meta property="og:description" content="${ACIKLAMA}"/>`,
-  `<meta property="og:url" content="${PROD_KOK}/${SAYFA_ADI}.html"/>`,
+  `<meta property="og:url" content="${TAM_ADRES}"/>`,
   `<meta property="og:image" content="${PROD_KOK}/og-kraft-canta.jpg"/>`,
+  `<meta property="og:image:alt" content="Kraft çanta fiyat listesi — Bordo Tasarım Ambalaj"/>`,
   '<meta property="og:image:width" content="1200"/>',
   '<meta property="og:image:height" content="630"/>',
   '<meta name="twitter:card" content="summary_large_image"/>',
@@ -243,7 +255,7 @@ const ldJson = {
         highPrice: '9.00',
         offerCount: '21',
         availability: 'https://schema.org/InStock',
-        url: `${PROD_KOK}/${SAYFA_ADI}.html`,
+        url: TAM_ADRES,
       },
     },
   ],
@@ -321,3 +333,15 @@ console.log(`index.html üretildi — ${kb(Buffer.byteLength(ham))}`);
 console.log(`  kaynaktan çıkarılan: ${blokSayisi.style} <style>, ${blokSayisi.script} <script>`);
 console.log(`  eklenen: ${CSS.length} CSS dosyası, ${JS.length} JS modülü`);
 console.log(`  dış bağlantı rel'i tamamlanan: ${relEklenen}`);
+
+/* CSP `script-src` için: speculationrules bloğunun sha256 karması.
+   Netlify başlıkları (netlify.toml) bu değeri kullanır; blok değişirse
+   buradaki çıktı yeni karmayı verir. */
+try {
+  const { createHash } = await import('node:crypto');
+  const m = ham.match(/<script type="speculationrules">([\s\S]*?)<\/script>/);
+  if (m) {
+    const karma = createHash('sha256').update(m[1], 'utf8').digest('base64');
+    console.log(`  CSP script hash: 'sha256-${karma}'`);
+  }
+} catch { /* karma hesaplanamazsa sessiz geç */ }

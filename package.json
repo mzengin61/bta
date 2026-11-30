@@ -30,6 +30,8 @@
     "check:guides": "node web/scripts/guide-kapsam.mjs",
     "check:parite": "node web/tests/parite.mjs",
     "guides:list": "node web/scripts/guide-listesi.mjs",
-    "test:olcum": "node web/tests/olcum.test.mjs"
+    "test:olcum": "node web/tests/olcum.test.mjs",
+    "yayin:paket": "node web/scripts/yayin-paketi.mjs",
+    "check:yayin": "node web/scripts/build-index.mjs && node web/scripts/check-web.mjs && node web/scripts/yayin-paketi.mjs"
   }
 }

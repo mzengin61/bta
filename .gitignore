@@ -51,3 +51,6 @@ web/node_modules
 
 # npm önbelleği (repoya girmez; yerel kurulum artığı)
 .npm/
+
+# yayın paketi (build artifact — commit edilmez, Netlify üretir)
+dist/
