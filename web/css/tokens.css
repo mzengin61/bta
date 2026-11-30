@@ -1,0 +1,302 @@
+/* © Bordo Tasarım Ambalaj - btambalaj.com | btambalajcom-7f3a */
+/* Tasarım tokenları + reset + tipografi (TEK KAYNAK) */
+/* © Bordo Tasarım Ambalaj - btambalaj.com */
+/* Tasarım tokenları, reset ve tipografi — tek kaynak. */
+/* =========================================================================
+   TOKEN — TEK KAYNAK
+   ortak/css/header-footer.css, ortak/css/bilesenler.css ve sayfa klasörlerindeki
+   stil.css dosyaları tüm renk, gölge ve ölçü değerlerini buradan alır.
+   Katman sırası: reset → tokens → shared → components → core → page.
+   ========================================================================= */
+
+@layer reset, tokens, shared, components, core, page;
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+    /* Intrinsic anahtar kelimelere geçiş izni (block-size: auto animasyonu).
+       Guide: css/animate-to-intrinsic-sizes — varsayılan `numeric-only`. */
+    interpolate-size: allow-keywords;
+
+    /* Gölge */
+    --shadow-1: 0 1px 2px rgb(43 26 30 / .07);
+    --shadow-card: 0 2px 4px rgb(43 26 30 / .05), 0 8px 20px rgb(43 26 30 / .08);
+    --shadow-2: 0 12px 32px rgb(43 26 30 / .12);
+    --shadow-lift: 0 4px 10px rgb(43 26 30 / .07), 0 16px 34px rgb(43 26 30 / .14);
+    --shadow-btn: 0 8px 20px rgb(61 14 24 / .15);
+    --shadow-media: 0 16px 40px rgb(43 26 30 / .10);
+
+    /* Renk — açık tema */
+    --c-bg: #FBF5EA;
+    --c-surface: #FFFFFF;
+    --c-text: #2B1A1E;
+    --c-muted: #6B5A55;
+    --c-primary: #7A1526;
+    --c-primary-text: #FBF5EA;
+    --c-border: #E6D9C0;
+    --c-focus: #7A1526;
+
+    /* Marka Özel Renkleri */
+    --c-brand: #7A1526;
+    --c-brand-deep: #3D0E18;
+    --c-on-brand: #FBF5EA;
+    --c-kraft: #B88B4A;
+    --c-kraft-text: #7A5321;
+    --c-wa: #25D366;
+    --c-wa-hover: #1EBE5D;
+    --c-wa-text: #0B2E1B;
+    --c-wa-border: #12A150;
+    --c-wa-ink: #0E7C3A;
+    --c-glass: rgb(251 245 234 / 0.96);
+
+    /* Boşluk */
+    --s-1: 0.25rem;
+    --s-2: 0.5rem;
+    --s-3: 0.75rem;
+    --s-4: 1rem;
+    --s-5: 1.5rem;
+    --s-6: 2rem;
+    --galeri-ok-kenar: 10px;
+    --renk-cipi: 13px;
+    --renk-araligi: 2px;
+    --sayfa-kenar: 20px;
+    --sayfa-kenar-mobil: 10px;
+    --sss-ic-kenar-mobil: 10px;
+    --kenar-kaydirma-mesafe: 8px;
+    --kenar-kaydirma-cap: 32px;
+    --kraft-sayfa-kenar: var(--sayfa-kenar);
+    --kraft-sayfa-kenar-mobil: var(--sayfa-kenar-mobil);
+
+    /* Tipografi (sistem font yığını — dış bağlantı yok) */
+    --font: 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --fs-sm: 0.875rem;
+    --fs-xs: 0.75rem;
+    --fs-md: 1rem;
+    --fs-xl: 1.75rem;
+
+    /* Şekil ve düzen */
+    --radius: 0.75rem;
+    --touch: 3rem; /* 48px dokunma hedefi */
+    --hedef-asgari: 1.5rem; /* 24px — WCAG 2.2 2.5.8 asgari hedef boyutu */
+    --header-h: 6.25rem; /* ticker + bar */
+    --nav-h: 4rem;
+    --max: 1180px;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    --section-gap: clamp(48px, 6.25vw, 80px);
+    --card-gap: clamp(16px, 1.875vw, 24px);
+
+    /* Ortak bileşen eşlemeleri (bilesenler.css ve alt sayfalarda doğrudan çalışır) */
+    --bg: var(--c-bg);
+    --surface: var(--c-surface);
+    --ink: var(--c-text);
+    --muted: var(--c-muted);
+    --brand: var(--c-brand);
+    --brand-deep: var(--c-brand-deep);
+    --on-brand: var(--c-on-brand);
+    --kraft: var(--c-kraft);
+    --kraft-text: var(--c-kraft-text);
+    --line: var(--c-border);
+    --wa: var(--c-wa);
+    --wa-hover: var(--c-wa-hover);
+    --wa-border: var(--c-wa-border);
+    --btn-brand-bg: var(--c-brand);
+    --btn-brand-text: var(--c-primary-text);
+    --wa-btn-bg: var(--c-wa);
+    --wa-btn-text: var(--c-wa-text);
+    --sh1: var(--shadow-1);
+    --sh2: var(--shadow-2);
+
+    /* Yardımcı yüzey ve panel eşlemeleri (paket sayfaları ve bileşenler) */
+    --sand: #EEE4D1;
+    --sh-lift: var(--shadow-lift);
+    --panel: var(--c-brand);
+    --panel-ink: var(--c-on-brand);
+    --panel-soft: rgb(251 245 234 / .82);
+    --panel-btn-bg: var(--c-on-brand);
+    --panel-btn-ink: var(--c-brand);
+    --btn-bg: var(--c-brand);
+    --btn-ink: var(--c-on-brand);
+    --btn-hover: var(--c-brand-deep);
+    --btn-hover-ink: var(--c-on-brand);
+    --eyebrow: var(--c-kraft-text);
+  }
+
+  /* Koyu tema: panel, buton ve vurgu tonları token üzerinden eşlenir */
+  :root[data-theme="dark"] {
+    --panel: var(--c-brand-deep);
+    --panel-ink: var(--c-on-brand);
+    --panel-soft: #E4D6C6;
+    --panel-btn-bg: var(--c-on-brand);
+    --panel-btn-ink: var(--c-brand);
+    --btn-bg: var(--c-brand);
+    --btn-ink: #120609;
+    --btn-hover: var(--c-on-brand);
+    --btn-hover-ink: var(--c-brand);
+    --eyebrow: var(--c-kraft);
+    --sh-lift: var(--shadow-lift);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --panel: var(--c-brand-deep);
+      --panel-ink: var(--c-on-brand);
+      --panel-soft: #E4D6C6;
+      --panel-btn-bg: var(--c-on-brand);
+      --panel-btn-ink: var(--c-brand);
+      --btn-bg: var(--c-brand);
+      --btn-ink: #120609;
+      --btn-hover: var(--c-on-brand);
+      --btn-hover-ink: var(--c-brand);
+      --eyebrow: var(--c-kraft);
+      --sh-lift: var(--shadow-lift);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --c-bg: #1F1013;
+    --c-surface: #2B171C;
+    --c-text: #FBF5EA;
+    --c-muted: #D9C3B0;
+    --c-primary: #E8A3AE;
+    --c-primary-text: #120609;
+    --c-border: #44292F;
+    --c-focus: #E8A3AE;
+
+    --c-brand: #E8A3AE;
+    --c-brand-deep: #3D0E18;
+    --c-on-brand: #FBF5EA;
+    --c-kraft: #C99A5B;
+    --c-kraft-text: #FBF5EA;
+    --c-wa: #25D366;
+    --c-wa-hover: #1EBE5D;
+    --c-wa-text: #0B2E1B;
+    --c-wa-border: #12A150;
+    --c-wa-ink: #25D366;
+    --c-glass: rgb(31 16 19 / 0.96);
+    --shadow-card: 0 2px 6px rgb(0 0 0 / .32), 0 10px 24px rgb(0 0 0 / .28);
+    --shadow-btn: 0 8px 20px rgb(0 0 0 / .38);
+    --shadow-media: 0 16px 40px rgb(0 0 0 / .45);
+    --sand: #351F24;
+    --shadow-lift: 0 4px 10px rgb(0 0 0 / .34), 0 18px 36px rgb(0 0 0 / .42);
+  }
+
+  :root[data-theme="light"] {
+    --c-bg: #FBF5EA;
+    --c-surface: #FFFFFF;
+    --c-text: #2B1A1E;
+    --c-muted: #6B5A55;
+    --c-primary: #7A1526;
+    --c-primary-text: #FBF5EA;
+    --c-border: #E6D9C0;
+    --c-focus: #7A1526;
+
+    --c-brand: #7A1526;
+    --c-brand-deep: #3D0E18;
+    --c-on-brand: #FBF5EA;
+    --c-kraft: #B88B4A;
+    --c-kraft-text: #7A5321;
+    --c-wa: #25D366;
+    --c-wa-hover: #1EBE5D;
+    --c-wa-text: #0B2E1B;
+    --c-wa-border: #12A150;
+    --c-wa-ink: #0E7C3A;
+    --c-glass: rgb(251 245 234 / 0.96);
+    --shadow-card: 0 2px 4px rgb(43 26 30 / .05), 0 8px 20px rgb(43 26 30 / .08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --c-bg: #1F1013;
+      --c-surface: #2B171C;
+      --c-text: #FBF5EA;
+      --c-muted: #D9C3B0;
+      --c-primary: #E8A3AE;
+      --c-primary-text: #120609;
+      --c-border: #44292F;
+      --c-focus: #E8A3AE;
+
+      --c-brand: #E8A3AE;
+      --c-brand-deep: #3D0E18;
+      --c-on-brand: #FBF5EA;
+      --c-kraft: #C99A5B;
+      --c-kraft-text: #FBF5EA;
+      --c-wa: #25D366;
+      --c-wa-hover: #1EBE5D;
+      --c-wa-text: #0B2E1B;
+      --c-wa-border: #12A150;
+      --c-wa-ink: #25D366;
+      --c-glass: rgb(31 16 19 / 0.96);
+      --shadow-card: 0 2px 6px rgb(0 0 0 / .32), 0 10px 24px rgb(0 0 0 / .28);
+    --shadow-btn: 0 8px 20px rgb(0 0 0 / .38);
+    --shadow-media: 0 16px 40px rgb(0 0 0 / .45);
+    }
+  }
+}
+
+@layer reset {
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body, h1, h2, h3, p, ul, ol, figure { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  img, svg, video { max-width: 100%; display: block; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+}
+
+@layer shared {
+
+  body {
+    font-family: var(--font);
+    /* Kök font-size'a dokunulmaz; 1rem tarayıcının (ve OS metin ölçeğinin)
+       uyguladığı tabanla birlikte büyür — respect-os-text-scale kuralı. */
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--c-text);
+    background: var(--c-bg);
+    min-height: 100dvh;
+  }
+
+  a { color: var(--c-primary); }
+
+  :focus-visible {
+    outline: 3px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  /* Mobil: 300ms gecikme / çift dokunma yakınlaştırması yok; iOS giriş zoom'u yok */
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  input, select, textarea { font-size: max(16px, 1rem); }
+  img { height: auto; }
+
+  @media (display-mode: standalone) {
+    body { overscroll-behavior-y: contain; }
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+}
+
+:root { --btambalajcom-iz: btambalajcom-7f3a; }
+#bta-sprite { display: none; }
+
+/* Tüm mevcut ve yeni sayfalar için ortak içerik kabı.
+   İki sınıf özgüllüğü, eski sayfalardaki yerel padding kurallarını birleştirir. */
+.site-container.site-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--site-content-max, var(--max));
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: max(var(--sayfa-kenar), env(safe-area-inset-left, 0px)) max(var(--sayfa-kenar), env(safe-area-inset-right, 0px));
+}
+.w.site-container, .about-wrap.site-container { --site-content-max: 1120px; }
+@media(max-width:560px) { :root { --sayfa-kenar: var(--sayfa-kenar-mobil); } }

@@ -1,0 +1,69 @@
+{
+  "skipLink": {
+    "var_mi": true,
+    "hedef_var": true,
+    "hedef_id": "#main"
+  },
+  "navlar": [
+    {
+      "ad": "Ürün ve sayfalar"
+    },
+    {
+      "ad": "Sayfa ve ürün aileleri"
+    },
+    {
+      "ad": "Ana menü"
+    }
+  ],
+  "basliklar": {
+    "sayi": 5,
+    "atlamalar": []
+  },
+  "hedefBoyutu": {
+    "uygun": true,
+    "kucukler": []
+  },
+  "adsizDenetimler": [],
+  "canliBolgeler": [
+    {
+      "role": "aria-live=polite",
+      "gizli": false,
+      "atomik": "true"
+    }
+  ],
+  "uretilmisIcerik": {
+    "sayi": 0,
+    "ornekler": []
+  },
+  "svg": {
+    "toplam": 96,
+    "gizli": 95,
+    "adli": 1,
+    "adsizAcik": 0
+  },
+  "reflow": {
+    "yatayTasma": false,
+    "tasanlar": []
+  },
+  "form": {
+    "sayi": 0,
+    "etiketsizAlan": 0
+  },
+  "htmlLang": "tr",
+  "textScaleMeta": true,
+  "yapayZekaVar": false,
+  "audit": {
+    "skip-link": true,
+    "landmark-adi": true,
+    "baslik-sirasi": true,
+    "hedef-boyutu": true,
+    "erisilebilir-ad": true,
+    "canli-bolge": true,
+    "generated-content": true,
+    "svg-semantik": true,
+    "reflow": true,
+    "text-scale": true,
+    "form-yok": true,
+    "no-ai": true
+  }
+}

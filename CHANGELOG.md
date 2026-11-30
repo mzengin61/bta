@@ -1,0 +1,103 @@
+# CHANGELOG.md
+
+Tüm önemli değişiklikler burada tutulur. Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) · Sürümleme: [SemVer](https://semver.org/lang/tr/).
+
+## [Unreleased]
+
+### Added
+- `AGENTS.md` — ajan giriş noktası ve zorunlu iş akışı.
+- `MEMORY.md` — kalıcı ajan hafızası (tuzaklar, varsayımlar, öğrenilen kalıplar).
+- `DESIGN.md`, `STACK.md`, `CONVENTIONS.md`, `ACCESSIBILITY.md`, `PERFORMANCE.md`, `SEO.md`, `SECURITY.md`, `TESTING.md`, `DECISIONS.md`, `README.md`.
+- `docs/skills.md`, `docs/architecture.md`, `docs/content-guide.md`, `docs/runbook.md`.
+- `skills/modern-web-guidance/` — GoogleChrome Modern Web Guidance (v1.0.3, 214 guide) + `GUIDE-INDEX.md` (offline arama indeksi).
+- `skills/chrome-extensions/` — Manifest V3 / Chrome Web Store skill'i.
+- `scripts/build-guide-index.mjs` — guide indeksi üreteci.
+- `scripts/guide.mjs` — **offline guide arama/okuma aracı** (Node ≥ 20, bağımlılıksız, `rg` gerektirmez; IDF + gövdeleme ile sıralama).
+- `scripts/check-docs.mjs` — **doküman denetçisi**: kırık referans, tanımsız komut, env uyuşmazlığı, çelişkili bilgi, bayat tarih (5 sınıf).
+- `scripts/check-contrast.mjs` — DESIGN.md `oklch()` token'larını okuyup WCAG 2.2 kontrastını ölçer.
+- `scripts/perf-budget.mjs` — `dist/` boyutlarını PERFORMANCE.md bütçesiyle karşılaştırır (gzip, bağımlılıksız).
+- `AGENTS.md` §7 — "her işten sonra doküman güncelleme protokolü" (etki haritası → güncelle → denetle → kaydet).
+
+### Added — güvenlik turu: HTML sanitizasyonu, çıkan bağlantılar, CSP (2026-11-30)
+
+- `web/js/lib/guvenli-html.js` — **Sanitizer API kapısı**: `guvenliYaz(hedef, markup)`
+  önce `element.setHTML()` dener; yoksa izin listeli kısıtlı ayrıştırıcıya düşer.
+  `innerHTML` "temizleme" yedeği bilinçli olarak yok (temizleyici hatası = XSS kaynağı).
+- `web/js/components/sepet.js` (sepet satırı + 2 bilgi çubuğu metni) ve
+  `web/js/components/yapilandirici.js` (renk uyarısı) `innerHTML`'den çıkarıldı.
+- `web/tests/guvenli-html.test.mjs` — 4 test (stil/bağlantı ön kontrolleri + şablonlarda
+  `<script>`/`on*=` bulunmaması).
+- `<meta http-equiv="Content-Security-Policy" content="connect-src 'self'">` — giden
+  `fetch`/XHR/WebSocket/beacon dış kökene çıkamaz (`Connection-Allowlist`'in bugün çalışan
+  eşdeğeri; API hiçbir tarayıcıda yok → guide 103 **kısmi**).
+- `<meta name="referrer" content="strict-origin-when-cross-origin">` + tüm dış `<a>`
+  bağlantılarına `rel="noopener noreferrer"` (18 tamamlandı).
+
+### Added — guide kapsamı grup 20–21 (guide 96–105)
+
+- Grup 20 (passkeys 96–101) ve 102 (FedCM): hepsi `uygun-değil` — sitede hesap/oturum yok.
+- Grup 21: 103 `kısmi`, 104 ve 105 `uygulandı`.
+- Toplam: **105/214 guide kayıtlı · 45 uygulandı · 2 kısmi · 58 uygun-değil**,
+  0 kanıtsız, 0 sıra hatası.
+
+### Added — `web/` modüler yapı (2026-11-30)
+
+- `web/` tek dosyalık referans `bta-fiyat-paneli-v33.html` üzerine yeniden kuruldu:
+  **23 `<style>` → 7 CSS dosyası**, **6 `<script>` → 8 JS modülü**, `index.html` içinde
+  gömülü stil/satır içi betik **sıfır**.
+- `web/js/data/fiyatlar.js` — **tek fiyat kaynağı** (7 ölçü × 3 varyant matrisi, KDV oranı,
+  adet kuralları). Katalog kartları, yapılandırıcı, sepet ve WhatsApp mesajı buradan beslenir;
+  başka hiçbir dosyada yazılı fiyat yok.
+- Katmanlar: `data → lib → config → components → app → main`; CSS'te referans katman sırası korundu
+  (`tailwind → base → tokens → components → core → bridge → page`).
+- `web/_kaynak/` — tasarımın orijinali dokunulmadan saklanır.
+- `web/scripts/build-index.mjs` — `_kaynak` → `index.html` üretimi (blok çıkarma + fiyat boşaltma).
+- `web/scripts/check-web.mjs` — statik denetim: gömülü kod, kırık bağlantı, **fiyat tekilliği**,
+  JS sözdizimi, fiyat matrisi özeti.
+- `npm run build:web`, `npm run check:web`, `npm run serve:web`; `check:offline` = docs + contrast + web.
+- `web/README.md` — klasör haritası, katman sözleşmesi, "fiyat nasıl değiştirilir" rehberi, parite tablosu.
+
+### Added (geçmiş)
+<!-- removed:start -->
+- ~~`web/` klasörü + `web/referans/`: Bordo Tasarım Ambalaj kraft çanta fiyat listesi prototipi (DESIGN.md, code.html, screen.png) ve `web/README.md`.~~ (silindi)
+<!-- removed:end -->
+
+### Removed (kullanıcı talebi — 2026-11-30)
+
+<!-- removed:start -->
+- `web/` içeriğinin tamamı silindi: `index.html`, `css/` (13), `js/` (17), `tests/smoke.mjs`, `README.md`, `referans/` (DESIGN.md, code.html, screen.png).
+- `scripts/check-web.mjs` silindi; `npm run check:web` ve `npm run serve:web` kaldırıldı; `check:offline` yeniden `check:docs + check:contrast`.
+- **Neden:** yeni, daha kaliteli bir referansla sıfırdan kurulacak. Yükleme orijinalleri `uploads/` altında duruyor.
+<!-- removed:end -->
+
+<!-- removed:start -->
+
+### Added (web katmanı — sonradan silindi, tarihçe için bırakıldı)
+- `web/index.html` + `web/css/` (13 dosya) + `web/js/` (17 ES modülü): referans prototipin saf HTML/CSS/JS yeniden yazımı. Modüler katman `data → lib → components → app`, 0 bağımlılık.
+- `scripts/check-web.mjs` + `npm run check:web` / `serve:web`: statik web denetimi (kırık asset, tanımsız CSS değişkeni, çözülmeyen import, tekrarlanan id, a11y, harici CDN varlığı) ve build'siz servis.
+- `web/README.md`: klasör haritası, modülerlik kuralları, a11y/modern web kararları, referanstan sapmalar, ölçüm sonuçları.
+
+<!-- removed:end -->
+
+### Fixed (web katmanı — sonradan silindi)
+- Referanstaki 7 teknik borç giderildi: CDN Tailwind, harici font/ikon, uzak görsel, zoom engeli, sabit fiyat metni, devasa inline `--tw-*` değişkenleri, geçersiz `<meta>` sırası.
+- Header başlığı 1 satıra kırpılıyordu → 2 satır (`line-clamp`); "Tıklayıp Seçin" rozetinin satır kayması; dişli/geri dönüşüm ikonları; çanta çizimi geometrisi; 700px altı ekranlarda alt barın içeriği kapatması.
+
+### Added (denetim turu)
+- `AUDIT-2026-11-30.md` — yapının çapraz denetim raporu (ölçüm tablosu, 6 negatif test, açık işler).
+- `scripts/preflight.mjs` + `npm run check:offline` — bağımlılık kurulmadan da anlamlı geri bildirim.
+- `AGENTS.md` §7 — "her işten sonra" 4 adımlı doküman protokolü.
+
+### Fixed
+- **Kontrast:** 5 token WCAG altındaydı (light accent/success, dark accent link, her iki temada input sınırı). Ölçülerek düzeltildi:
+  `--color-accent` 58%→56%, `--color-success` 58%→53%, yeni `--color-border-strong` token'ı (light 61%, dark 52%). Artık 18/18 kontrol geçiyor.
+- **Arama:** dokümanlar `rg` (ripgrep) öğretiyordu ama ortamda kurulu değildi → ajan sessizce 0 sonuç alıyordu. Tüm komutlar `npm run guide` ile değiştirildi.
+- **Tutarsızlık:** `npm run check` üç farklı anlatılıyordu, `perf:budget` komutu dokümanda vardı ama package.json'da yoktu, env adı `ANALYTICS_ID` ↔ `PUBLIC_ANALYTICS_ID` uyuşmuyordu — hepsi giderildi ve `check:docs` ile kalıcı olarak denetleniyor.
+
+### Notes
+- Upstream kaynak: https://github.com/GoogleChrome/modern-web-guidance (Apache-2.0). Lisans kopyaları `skills/*/LICENSE-UPSTREAM` altında.
+- `npx modern-web-guidance` CLI'ı Node ≥ 22 ister; bu depo offline kullanım için guide `.md` dosyalarını ve indeksi içerir.
+
+## [0.0.0] — 2026-11-30
+
+- Depo iskeleti oluşturuldu. Henüz uygulama kodu yok.

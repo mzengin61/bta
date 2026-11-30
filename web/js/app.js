@@ -1,0 +1,109 @@
+/**
+ * ============================================================================
+ *  js/app.js — Kompozisyon kökü
+ * ============================================================================
+ *  Tüm modülleri birleştirir; iş mantığı içermez.
+ *  Fiyatlar: js/data/fiyatlar.js  ·  Renkler: js/data/renkler.js
+ *  Sıra: durum → sepet modeli → bileşenler → olay bağlantıları
+ */
+import { durumOlustur } from './config/durum.js';
+import { sepetOlustur } from './config/sepet.js';
+import { katalogBileseniOlustur } from './components/katalog.js';
+import { onizlemeBileseniOlustur } from './components/onizleme.js';
+import { sepetBileseniOlustur } from './components/sepet.js';
+import { yapilandiriciBileseniOlustur } from './components/yapilandirici.js';
+import { cekmeceleriOlustur } from './components/cekmeceler.js';
+import { onayDialoguOlustur } from './components/onay-dialogu.js';
+import { toastBileseniOlustur } from './components/toast.js';
+import { siparisMesaji } from './lib/mesaj.js';
+import { whatsappBaglantisi } from './data/iletisim.js';
+import { el } from './lib/dom.js';
+import { hataBildirimiBaslat } from './bta/hata-bildirimi.js';
+import { metinOlceginiUygula } from './bta/metin-olcegi.js';
+
+export function uygulamayiBaslat() {
+  const durum = durumOlustur();
+  const sepet = sepetOlustur();
+  const toast = toastBileseniOlustur();
+  const onay = onayDialoguOlustur();
+  const onizleme = onizlemeBileseniOlustur();
+
+  /* WhatsApp bağlantısı: sepet boşsa aktif konfigürasyon, doluysa sepet özeti */
+  const whatsappAdresi = () =>
+    whatsappBaglantisi(
+      siparisMesaji({
+        kalemler: sepet.kalemler,
+        aktif: durum.sepetKalemi(),
+      }),
+    );
+
+  const sepetBileseni = sepetBileseniOlustur({
+    sepet,
+    durum,
+    onay,
+    toast,
+    onWhatsapp: whatsappAdresi,
+  });
+
+  const yapilandirici = yapilandiriciBileseniOlustur({
+    durum,
+    sepet,
+    sepetBileseni,
+    toast,
+    onSepeteEklendi: () => cekmeceler.konfiguratorKapat(),
+  });
+
+  const cekmeceler = cekmeceleriOlustur({
+    onKonfiguratorAcildi: () => yapilandirici.hazirla(),
+    onSepetAcildi: () => sepetBileseni.guncelle(),
+  });
+
+  /* Ölçü kartı seçimi → durum + önizleme + konfigüratör */
+  const katalog = katalogBileseniOlustur({
+    host: el('boxSizeList'),
+    onSecim: (boyut) => {
+      durum.olcuSec(boyut);
+      onizleme.guncelle(durum.deger);
+      sepetBileseni.guncelle();
+      cekmeceler.konfiguratorAc();
+    },
+  });
+
+  /* Durum değişince görünüm tazelenir */
+  durum.dinle(() => {
+    onizleme.guncelle(durum.deger);
+    sepetBileseni.guncelle();
+  });
+
+  /* Sepet / konfigüratör düğmeleri */
+  el('topCartIconBtn')?.addEventListener('click', cekmeceler.sepetAc);
+  el('openCartFromConfigBtn')?.addEventListener('click', cekmeceler.sepetAc);
+  el('navCartBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    cekmeceler.sepetAc();
+  });
+  el('clearCartBtn')?.addEventListener('click', (e) => sepetBileseni.sepetiTemizle(e.currentTarget));
+
+  /* Mobil alt bar: sepette ürün varsa sepeti, yoksa konfigüratörü açar */
+  el('openDrawerBottomBtn')?.addEventListener('click', () => {
+    if (sepet.kalemler.length > 0) cekmeceler.sepetAc();
+    else cekmeceler.konfiguratorAc();
+  });
+
+  /* Erişilebilirlik: form varsa hata duyurusu katmanı devreye girer (yoksa sessiz). */
+  hataBildirimiBaslat();
+
+  /* OS metin ölçeği %125 ve üzerindeyse düzeni esnet (ölçeği tarayıcı uygular). */
+  metinOlceginiUygula();
+
+  /* İlk kurulum */
+  katalog.seciliIsaretle(durum.deger);
+  yapilandirici.renkIzgarasiniCiz();
+  onizleme.guncelle(durum.deger);
+  sepetBileseni.guncelle();
+
+  /* Hata ayıklama/denetim kancası (scripts/check-web.mjs kullanır) */
+  window.__bta = { durum, sepet };
+
+  return { durum, sepet };
+}

@@ -1,0 +1,61 @@
+/* © Bordo Tasarım Ambalaj - btambalaj.com | btambalajcom-7f3a */
+/* Temel gövde/safe-area/no-scrollbar */
+@layer base{html,body{width:100%;margin:0;padding:0;min-height:100%;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}}
+/* Custom smooth scroll and scrollbar hidden for horizontal pills */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* --------------------------------------------------------------------------
+   Erişilebilirlik yardımcıları
+   visually-hidden: yalnız ekran okuyucuya görünür. Odaklanabilir içerik
+   (atlama bağlantısı gibi) :focus-within / :active ile görünür olur.
+   -------------------------------------------------------------------------- */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Kaba işaretçide (dokunmatik) dokunma hedefini büyüt. */
+
+/* --------------------------------------------------------------------------
+   Asgari hedef boyutu — WCAG 2.2 · 2.5.8 (AA), 24×24 CSS px
+   --------------------------------------------------------------------------
+   Yalnız kutu (widget) rolündeki denetimlere uygulanır. Satır içi metin
+   bağlantıları kapsam dışıdır: 2.5.8 "aralık istisnası" gereği bunlar
+   çevrelerindeki hedeflerle 24 px'lik daire çakışmayacak biçimde
+   yerleştirilir (footer bağlantı satırları 41–48 px aralıklıdır).
+   min-* kullanılır; içerik büyürse hedef de büyür, küçülmez. */
+:where(button, [role='button'], select, summary, input[type='checkbox'], input[type='radio'], a.core-icon-btn, a.core-bottomnav__link):not(.ll button) {
+  /* var() ile yazılır: zaten daha büyük bir alt sınır tanımlıysa o kazanır
+     (ör. .ll button { min-height: 56px }) — asgari hedef ezmez, garanti eder. */
+  min-block-size: var(--hedef-asgari, 1.5rem);
+  min-inline-size: var(--hedef-asgari, 1.5rem);
+}
+
+/* Kaba işaretçide (dokunmatik) hedefi büyüt — yalnız kutu denetimleri. */
+@media (pointer: coarse) {
+  :where(button, [role='button'], select, a.core-icon-btn) {
+    min-block-size: var(--touch, 2.75rem);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Üretilmiş içerik (Modern Web Guidance → accessible-generated-content)
+   --------------------------------------------------------------------------
+   KURAL: `content` yalnız dekorasyon içindir; etiket/durum/talimat metni
+   ASLA CSS'ten gelmez (WCAG F87). Bu sayfada ::before/::after ile content
+   üretilmez — dekoratif oklar, ikonlar ve ayraçlar DOM'dadır ve
+   aria-hidden="true" taşır. Süs metni gerekirse sözdizimi şudur:
+
+     .ornek::after { content: " ▸" / ""; }   /* ekran okuyucu okumaz */
+
+   Tek değerli yedek, `/` sözdizimini desteklemeyen tarayıcılar içindir:
+     .ornek::after { content: " ▸"; content: " ▸" / ""; }
+   -------------------------------------------------------------------------- */

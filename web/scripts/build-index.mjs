@@ -1,0 +1,323 @@
+#!/usr/bin/env node
+/**
+ * ============================================================================
+ *  build-index.mjs — web/index.html üretimi
+ * ============================================================================
+ *  KAYNAK : _referans/bta-fiyat-paneli-v33.html  (tasarımın tek orijinali, dokunulmaz)
+ *  ÇIKTI  : index.html
+ *
+ *  Yaptığı iş:
+ *   1. Kaynaktaki 23 <style> ve 6 <script> bloğunu çıkarır (artık ayrı dosyalarda),
+ *   2. Katalog kartlarındaki fiyat metinlerini boşaltır (fiyatlar JS'ten gelir),
+ *   3. Ölçü etiketlerine `data-olcu-etiket` kancası ekler,
+ *   4. <head>'e CSS <link> sırasını, gövde sonuna JS modül sırasını yazar.
+ *
+ *  Kullanım: node web/scripts/build-index.mjs
+ *  Not: CSS ve JS dosyaları bu betiğin çıktısı değildir; onlar elle düzenlenen
+ *       gerçek kaynaklardır. Bu betik yalnız HTML kabuğunu birleştirir.
+ */
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+
+const KAYNAK = new URL('../_referans/bta-fiyat-paneli-v33.html', import.meta.url);
+const CIKTI = new URL('../index.html', import.meta.url);
+
+if (!existsSync(KAYNAK)) {
+  console.error('Kaynak bulunamadı: _referans/bta-fiyat-paneli-v33.html');
+  process.exit(2);
+}
+
+/* ---------------------------------------------------------------- CSS sırası
+   Referans sırası korunur (tailwind → base → tokens → components → core → bridge → page).
+   Katman tanımı tokens.css içindedir. */
+const CSS = [
+  ['css/tailwind.css', 'Tailwind v4 derlenmiş çıktı — elle düzenlenmez'],
+  ['css/base.css', 'Gövde temeli, safe-area, kaydırma yardımcıları'],
+  ['css/tokens.css', 'Tasarım tokenları + reset + tipografi (TEK KAYNAK)'],
+  ['css/components.css', 'Buton, rozet, ikon, yasal pencere'],
+  ['css/core.css', 'Header, çekmece, alt menü, footer'],
+  ['css/bridge.css', 'Tailwind renk değişkenleri → marka token köprüsü'],
+  ['css/pages/fiyat-paneli.css', 'Sayfaya özel katman (V19→V33 revizyonları)'],
+];
+
+/* ----------------------------------------------------------------- JS sırası
+   type="module" → tümü defer. Sıra bağımlılık düzenidir. */
+const JS = [
+  ['js/data/fiyatlar.js', 'FİYAT VERİSİ — tek kaynak'],
+  ['js/config/katalog-fiyat.js', 'Katalog kartlarını fiyat verisinden doldurur'],
+  ['js/core/header-offset.js', 'Header yüksekliği → --bta-header-offset'],
+  ['js/core/kenar-kaydirma.js', 'Yukarı/aşağı kaydırma düğmeleri'],
+  ['js/core/whatsapp.js', 'WhatsApp bağlantılarını numarayla eşler'],
+  ['js/core/sahiplik-izi.js', 'Kabuk: menü, tema, yasal pencereler, pasif bağlantılar'],
+  ['js/ui/icons.js', 'Material Symbols → inline SVG'],
+  ['js/main.js', 'Uygulama girişi (konfigüratör)'],
+];
+
+/* --------------------------------------------------------------- Dönüşümler */
+let ham = readFileSync(KAYNAK, 'utf8');
+
+// 1) Gömülü <style> ve <script> bloklarını kaldır
+const blokSayisi = { style: 0, script: 0 };
+ham = ham.replace(/[ \t]*<style[^>]*>[\s\S]*?<\/style>\s*/g, () => {
+  blokSayisi.style += 1;
+  return '';
+});
+ham = ham.replace(/[ \t]*<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>\s*/g, () => {
+  blokSayisi.script += 1;
+  return '';
+});
+
+// 2) Katalog fiyat metinlerini boşalt (değeri katalog-fiyat.js yazar)
+ham = ham.replace(
+  /(<span class="font-label-md text-\[\d+px\][^"]*">)\s*[\d.,]+\s*₺\s*(<\/span>)/g,
+  '$1$2',
+);
+
+// 3) Ölçü etiketlerine kanca
+ham = ham.replace(
+  '<span class="font-title-md text-[15px] text-primary font-bold leading-tight">',
+  '<span data-olcu-etiket class="font-title-md text-[15px] text-primary font-bold leading-tight">',
+);
+
+// 4) Kaynaktaki "x" yazım hatasını düzelt (32 × 20 x 32 → 32 × 20 × 32)
+ham = ham.replace(/32 × 20 x 32 cm/g, '32 × 20 × 32 cm').replace(/<!-- 6\. 32 x 20 x 32 cm/g, '<!-- 6. 32 × 20 × 32 cm');
+
+
+// (f) Spekülasyon kuralları — guide: performance/improve-next-page-load-performance
+//     Aynı kökendeki bağlantılar, yalnız kullanıcı sinyali (hover / tıklamaya
+//     başlama = `moderate`) geldiğinde ÖN YÜKLENİR (prefetch; prerender değil).
+//     `eager` seçilmedi: sayfada eşit olasılıklı çok sayıda bağlantı var ve
+//     sunucu tarafında gereksiz yük istemiyoruz. Bu site statik HTML olduğu
+//     için bayat içerik riski yok.
+const SPEKULASYON =
+  '<script type="speculationrules">' +
+  JSON.stringify({
+    tag: 'bta-moderate-prefetch',
+    prefetch: [
+      {
+        where: {
+          and: [
+            { href_matches: '/*' },
+            { not: { href_matches: '/*\\?*' } },
+            { not: { selector_matches: 'a[target=_blank]' } },
+            { not: { selector_matches: 'a[href^="mailto:"]' } },
+            { not: { selector_matches: 'a[href^="tel:"]' } },
+            { not: { selector_matches: 'a[href^="https://wa.me"]' } },
+          ],
+        },
+        eagerness: 'moderate',
+      },
+    ],
+  }) +
+  '</script>';
+if (!ham.includes('type="speculationrules"')) {
+  ham = ham.replace('</head>', SPEKULASYON + '\n</head>');
+}
+
+// (g) Script önceliği — guide: performance/optimize-script-priority
+//     Tüm modüller `defer` (type="module"); kritik olan giriş dosyası
+//     main.js'tir. Ona `fetchpriority="high"`, yardımcı katmana `low` verilir;
+//     HTML ayrıştırması engellenmez, yalnız indirme sırası önceliklenir.
+const ONCELIK = {
+  'js/main.js': 'high',
+  'js/config/katalog-fiyat.js': 'high',
+  'js/core/sahiplik-izi.js': 'high',
+  'js/ui/icons.js': 'low',
+  'js/core/kenar-kaydirma.js': 'low',
+  'js/core/whatsapp.js': 'low',
+};
+
+/* ------------------------------------------------------------ Kabuk birleştir */
+const cssEtiketleri = CSS.map(
+  ([href, not]) => `  <!-- ${not} -->\n  <link rel="stylesheet" href="${href}">`,
+).join('\n');
+
+const jsEtiketleri = JS.map(([src, not]) => {
+  const oncelik = ONCELIK[src];
+  const ek = oncelik ? ` fetchpriority="${oncelik}"` : '';
+  return `  <!-- ${not} -->\n  <script type="module" src="${src}"${ek}></script>`;
+}).join('\n');
+
+ham = ham.replace('</head>', `\n${cssEtiketleri}\n</head>`);
+ham = ham.replace(/<\/body>\s*<\/html>\s*$/, `\n${jsEtiketleri}\n</body>\n</html>\n`);
+
+
+/* --------------------------------------------------- Erişilebilirlik düzeltmeleri
+   Referansın bıraktığı boşluklar; hepsi ölçülebilir ve davranışı değiştirmez. */
+
+// (a) OS metin ölçeği desteği — rem tabanlı ölçekleme için kök font-size'a dokunulmaz
+ham = ham.replace(
+  '<meta content="mobile_tab" name="shell-type"/>',
+  '<meta content="mobile_tab" name="shell-type"/><meta content="scale" name="text-scale"/>',
+);
+
+// (b) Dekoratif SVG'ler ekran okuyucudan gizlenir (çizim/ikon); teknik çizim role="img" kalır
+ham = ham.replace(
+  '<svg class="bta-tech-grid absolute inset-0 w-full h-full pointer-events-none"',
+  '<svg aria-hidden="true" class="bta-tech-grid absolute inset-0 w-full h-full pointer-events-none"',
+);
+ham = ham.replace(
+  /<svg class="kenar-kaydirma__ikon"/g,
+  '<svg aria-hidden="true" class="kenar-kaydirma__ikon"',
+);
+ham = ham.replace(
+  '<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24"',
+  '<svg aria-hidden="true" class="w-4 h-4 fill-current" viewBox="0 0 24 24"',
+);
+ham = ham.replace(
+  '<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24"',
+  '<svg aria-hidden="true" class="w-5 h-5 fill-current" viewBox="0 0 24 24"',
+);
+
+// (c) Başlık sırası: h1 → h3 atlaması kapatılır (h3 → h2)
+ham = ham.replace(
+  '<h3 class="font-headline-sm text-[18px] text-primary font-bold">Ölçü &amp; Fiyat Kataloğu',
+  '<h2 class="font-headline-sm text-[18px] text-primary font-bold">Ölçü &amp; Fiyat Kataloğu',
+);
+ham = ham.replace('Ölçü &amp; Fiyat Kataloğu</h3>', 'Ölçü &amp; Fiyat Kataloğu</h2>');
+
+// (d) Yasal pencere görünür başlıkla adlandırılır (aria-label yerine aria-labelledby)
+ham = ham.replace(
+  '<dialog aria-label="Bilgilendirme" id="bta-legal" tabindex="-1">',
+  '<dialog aria-labelledby="bta-legal-title" id="bta-legal" tabindex="-1">',
+);
+
+
+
+
+// (i) Yayın meta'sı — SEO + paylaşım + tarayıcı teması
+//     Bunlar olmadan site Google'da açıklamasız, WhatsApp/Facebook'ta
+//     kartpostalsız görünür. Değerler tek yerde: PROD_KOK.
+const PROD_KOK = 'https://www.btambalaj.com';
+const SAYFA_ADI = 'kraft-canta-fiyat-listesi';
+const BASLIK = 'Bordo Tasarım Ambalaj | Kraft Çanta Fiyat Listesi';
+const ACIKLAMA =
+  "Kraft çanta ve ambalaj fiyat listesi: 7 standart ölçü, 13 renk, 50'lik adım. " +
+  'Ölçü ve adet seçin, KDV dahil fiyatı anında görün; sipariş WhatsApp ile onaylanır.';
+
+const metaBlok = [
+  `<meta name="description" content="${ACIKLAMA}"/>`,
+  `<link rel="canonical" href="${PROD_KOK}/${SAYFA_ADI}.html"/>`,
+  '<meta name="robots" content="index,follow"/>',
+  `<meta name="theme-color" content="#7A1526" media="(prefers-color-scheme: light)"/>`,
+  `<meta name="theme-color" content="#2B1A1E" media="(prefers-color-scheme: dark)"/>`,
+  `<meta property="og:type" content="website"/>`,
+  `<meta property="og:locale" content="tr_TR"/>`,
+  `<meta property="og:site_name" content="Bordo Tasarım Ambalaj"/>`,
+  `<meta property="og:title" content="${BASLIK}"/>`,
+  `<meta property="og:description" content="${ACIKLAMA}"/>`,
+  `<meta property="og:url" content="${PROD_KOK}/${SAYFA_ADI}.html"/>`,
+  `<meta property="og:image" content="${PROD_KOK}/og-kraft-canta.jpg"/>`,
+  '<meta property="og:image:width" content="1200"/>',
+  '<meta property="og:image:height" content="630"/>',
+  '<meta name="twitter:card" content="summary_large_image"/>',
+].join('');
+
+if (!ham.includes('name="description"')) {
+  ham = ham.replace('</title>', '</title>' + metaBlok);
+}
+
+// (j) Yapısal veri: FAQ + LocalBusiness, sayfadaki GERÇEK içerikten.
+//     Uydurma puan/fiyat yok; yalnız sayfada yazılı olanlar.
+const ldJson = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${PROD_KOK}/#isletme`,
+      name: 'Bordo Tasarım Ambalaj',
+      alternateName: 'BTA Ambalaj',
+      url: PROD_KOK,
+      email: 'bilgi@btambalaj.com',
+      telephone: '+90 533 960 93 91',
+      address: { '@type': 'PostalAddress', addressCountry: 'TR' },
+    },
+    {
+      '@type': 'Product',
+      name: 'Kraft Çanta (7 standart ölçü, 13 renk)',
+      description: ACIKLAMA,
+      brand: { '@type': 'Brand', name: 'Bordo Tasarım Ambalaj' },
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'TRY',
+        lowPrice: '3.90',
+        highPrice: '9.00',
+        offerCount: '21',
+        availability: 'https://schema.org/InStock',
+        url: `${PROD_KOK}/${SAYFA_ADI}.html`,
+      },
+    },
+  ],
+};
+if (!ham.includes('application/ld+json')) {
+  const guvenli = JSON.stringify(ldJson).replace(/</g, '\\u003c');
+  ham = ham.replace('</head>', `<script type="application/ld+json">${guvenli}</script></head>`);
+}
+
+// (h) Dış bağlantı hijyeni + referrer politikası
+//     Guide: security/secure-external-subresources
+//     • Tüm dış (kök dışı) bağlantılara `rel="noopener noreferrer"` — zaten
+//       çoğunda var; eksik olanlar tamamlanır (referrer sızıntısı kapanır).
+//     • `<meta name="referrer" content="strict-origin-when-cross-origin">`:
+//       aynı kökende tam URL, dışarıda yalnız köken (yol/sorgu sızmaz).
+if (!ham.includes('name="referrer"')) {
+  ham = ham.replace(
+    '<meta content="width=device-width',
+    '<meta content="strict-origin-when-cross-origin" name="referrer"/><meta content="width=device-width',
+  );
+}
+// (g2) Giden bağlantı kısıtı — Guide: security/restrict-outbound-connections
+//      `Connection-Allowlist` (WICG) henüz hiçbir tarayıcıda yok; eşdeğerini
+//      bugün çalışan mekanizmayla kuruyoruz: CSP `connect-src 'self'`.
+//      Sekmeden dışarıya fetch/XHR/WebSocket/beacon gidemez → sızan veri
+//      kanalı kapanır. Yalnız `connect-src` veriyoruz (kısmi/ılımlı CSP):
+//      script/style/görsel kaynaklarını kısıtlamak satır içi stilleri
+//      kıracağı için kapsam dışı; `frame-ancestors` meta'da zaten geçersiz.
+if (!ham.includes('Content-Security-Policy')) {
+  ham = ham.replace(
+    '<meta content="strict-origin-when-cross-origin" name="referrer"/>',
+    '<meta content="strict-origin-when-cross-origin" name="referrer"/><meta content="connect-src \'self\'" http-equiv="Content-Security-Policy"/>',
+  );
+}
+
+let relEklenen = 0;
+ham = ham.replace(/<a\b([^>]*href="https?:\/\/[^"]+"[^>]*)>/g, (tam, ozellikler) => {
+  if (/\brel="/.test(ozellikler)) {
+    if (/noopener/.test(ozellikler) && /noreferrer/.test(ozellikler)) return tam;
+    relEklenen += 1;
+    return tam.replace(/\brel="([^"]*)"/, (_, mevcut) => {
+      const set = new Set(mevcut.split(/\s+/).filter(Boolean));
+      set.add('noopener');
+      set.add('noreferrer');
+      return `rel="${[...set].join(' ')}"`;
+    });
+  }
+  relEklenen += 1;
+  return `<a${ozellikler} rel="noopener noreferrer">`;
+});
+
+// (e) Özel öğe: tema anahtarının durum rozeti <bta-rozet>
+//     Görünür metin eklemez (1 px, aria-hidden); yalnız makine-okur durum taşır.
+//     Guide: html/prerendering-custom-elements — öğe HTML'de tanımdan önce durur,
+//     tarayıcı tanım anında yükseltir; tanımsızken fail-open koruması CSS'te.
+const ROZET_ANKRAJ = '<span class="core-drawer__theme-knob"></span></button>';
+const ROZET_HTML =
+  ROZET_ANKRAJ +
+  '<bta-rozet aria-hidden="true" hedef=".core-drawer__theme-toggle"></bta-rozet>';
+if (ham.split(ROZET_ANKRAJ).length === 2) {
+  ham = ham.replace(ROZET_ANKRAJ, ROZET_HTML);
+} else {
+  console.warn('  ! bta-rozet ankrajı bulunamadı/çoklu — özel öğe HTML\'e eklenmedi');
+}
+
+if (!ham.includes('js/main.js')) {
+  console.error('Gövde kapanışı bulunamadı — kaynak dosya beklenen biçimde değil.');
+  process.exit(3);
+}
+
+writeFileSync(CIKTI, ham, 'utf8');
+
+const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
+console.log(`index.html üretildi — ${kb(Buffer.byteLength(ham))}`);
+console.log(`  kaynaktan çıkarılan: ${blokSayisi.style} <style>, ${blokSayisi.script} <script>`);
+console.log(`  eklenen: ${CSS.length} CSS dosyası, ${JS.length} JS modülü`);
+console.log(`  dış bağlantı rel'i tamamlanan: ${relEklenen}`);

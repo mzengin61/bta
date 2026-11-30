@@ -1,0 +1,8 @@
+---
+description: Proje genel kurallari (AGENTS.md)
+alwaysApply: true
+---
+Bu projede gecerli tum kurallar `AGENTS.md` dosyasindadir. Onu ve `MEMORY.md`'yi oku.
+Ozet: semantik HTML, platform API'leri (dialog, popover, container queries),
+erisilebilirlik (WCAG 2.2 AA), performans butcesi, Conventional Commits.
+Detaylar: AGENTS.md §3 sert kurallar.

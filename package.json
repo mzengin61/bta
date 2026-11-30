@@ -1,0 +1,35 @@
+{
+  "name": "web-project-scaffold",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run preflight && npm run check:offline && npm run lint && npm run typecheck && npm run test && npm run build",
+    "guide:index": "node scripts/build-guide-index.mjs",
+    "guide": "node scripts/guide.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "perf:budget": "node scripts/perf-budget.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "check:offline": "npm run check:docs && npm run check:contrast && npm run check:web && npm run check:guides",
+    "build:web": "node web/scripts/build-index.mjs",
+    "check:web": "node web/scripts/check-web.mjs",
+    "serve:web": "python3 -m http.server 8080 --directory web",
+    "audit:web": "node web/scripts/audit.mjs",
+    "check:guides": "node web/scripts/guide-kapsam.mjs",
+    "check:parite": "node web/tests/parite.mjs",
+    "guides:list": "node web/scripts/guide-listesi.mjs",
+    "test:olcum": "node web/tests/olcum.test.mjs"
+  }
+}

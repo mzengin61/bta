@@ -1,0 +1,410 @@
+#boxSizeList { --bta-yogunluk: normal; }
+/* © Bordo Tasarım Ambalaj - btambalaj.com | btambalajcom-7f3a */
+/* Sayfaya özel katman — blok sırası korunmuştur (V19→V33 revizyonları) */
+/* ---- blok 6 ---- */
+/* Reserve the entire fixed mobile navigation height in the scrollable page. */
+@media (max-width: 63.999rem) {
+  html body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)) !important; }
+  html { scroll-padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 64rem) { html body { padding-bottom: 0 !important; } }
+/* ---- blok 7 ---- */
+#cart-confirm {box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(360px,calc(100% - 32px)); max-width:none; padding:24px; border:1px solid var(--c-border); border-radius:24px; background:var(--c-surface); color:var(--c-text); text-align:center; box-shadow:0 18px 60px #0003;}
+#cart-confirm::backdrop{background:rgb(30 12 18 / .52);backdrop-filter:blur(4px)}
+#cart-confirm .confirm-icon{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:#f9e9e9;color:#7a1526}
+#cart-confirm h2{font:700 20px/1.3 var(--font,system-ui);margin:0 0 8px;color:var(--c-brand)}
+#cart-confirm p{font-size:14px;line-height:1.55;margin:0 0 18px;color:var(--c-muted);overflow-wrap:anywhere}
+#cart-confirm .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#cart-confirm button{min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--c-border);font:700 14px var(--font,system-ui);cursor:pointer;background:var(--c-bg);color:var(--c-text)}
+#cart-confirm button[value="delete"]{background:#7a1526;color:white;border-color:#7a1526}
+#cart-confirm button:focus-visible{outline:3px solid var(--c-kraft);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#cart-confirm{animation:none!important}}
+/* ---- blok 8 ---- */
+.bta-cart-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:3px}
+.bta-cart-actions .bta-cart-action{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:48px;padding:10px 7px;border:1px solid;border-radius:12px;font:700 12px/1.3 system-ui,sans-serif;text-align:center;cursor:pointer;transition:background .18s,transform .18s,box-shadow .18s;text-decoration:none}
+.bta-cart-action svg{width:19px;height:19px;flex:none}.bta-cart-actions .bta-cart-clear{color:#7A1526;background:#fff;border-color:#dfc4c8}.bta-cart-actions .bta-cart-continue{color:#fff;background:#7A1526;border-color:#7A1526;box-shadow:0 3px 8px #3d0e1820}.bta-cart-actions .bta-cart-clear:hover{background:#f9e9e9}.bta-cart-actions .bta-cart-continue:hover{background:#641120}.bta-cart-actions .bta-cart-action:active{transform:scale(.98)}.bta-cart-actions .bta-cart-action:focus-visible{outline:3px solid #B88B4A;outline-offset:2px}.bta-cart-actions .bta-cart-action:disabled{opacity:.5;cursor:not-allowed}.bta-cart-actions .bta-cart-action[hidden]{display:none}@media(max-width:350px){.bta-cart-actions{gap:6px}.bta-cart-actions .bta-cart-action{font-size:11px;gap:4px;padding-inline:4px}}@media(prefers-reduced-motion:reduce){.bta-cart-actions .bta-cart-action{transition:none}}
+/* ---- blok 9 ---- */
+:root { --bta-header-offset: calc(var(--header-h) + env(safe-area-inset-top, 0px)); }
+html body { padding-top: calc(var(--bta-header-offset) + 12px) !important; }
+html { scroll-padding-top: calc(var(--bta-header-offset) + 12px); }
+#cartToast { top: calc(var(--bta-header-offset) + 8px); }
+/* ---- blok 10 ---- */
+/* One stable mobile navigation and isolated overlay stack. */
+.core-bottomnav { box-sizing:border-box; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.core-bottomnav .bta-cart-nav { gap:2px; font:600 .68rem/1.2 var(--font); }
+.core-bottomnav #navCartCountBadge { position:absolute; top:5px; right:calc(50% - 24px); }
+html.bta-panel-open { overflow:hidden; }
+html.bta-panel-open .core-bottomnav, html.bta-panel-open .core-header { pointer-events:none; }
+#orderModalBackdrop,#cartModalBackdrop { z-index:90; overscroll-behavior:contain; }
+#orderModalSheet,#cartModalSheet { max-height:calc(100dvh - 32px); }
+#cartModalSheet { overflow-y:auto; }
+@media(max-width:639px){#orderModalBackdrop,#cartModalBackdrop{padding:12px;}}
+/* ---- blok 11 ---- */
+/* Shared catalog price tiles: identical visual identity across sizes. */
+.bta-price-box { background:var(--price-bg)!important; color:var(--price-ink)!important; border:1.5px solid var(--price-border)!important; border-radius:10px!important; box-shadow:0 2px 4px rgb(43 26 30 / .10),0 5px 10px rgb(43 26 30 / .07)!important; padding:7px 4px!important; min-width:0; }
+.bta-price-box.bta-price-kraft {--price-bg:#F2E1C8;--price-ink:#69451E;--price-border:#C29A65;}
+.bta-price-box.bta-price-white {--price-bg:#FFFFFF;--price-ink:#493B3D;--price-border:#BDB2A8;}
+.bta-price-box.bta-price-color {--price-bg:#F5E3E8;--price-ink:#7A1526;--price-border:#C58D9B;}
+.bta-price-box > span {color:var(--price-ink)!important; font-weight:700!important; font-size:11px!important;}
+.bta-price-box > span + span {font-size:14px!important; font-weight:800!important; font-variant-numeric:tabular-nums; white-space:nowrap;}
+/* ---- blok 12 ---- */
+#main .bta-price-list-title { margin: 0; padding: 8px 0 12px; text-align: center; font-family: var(--serif, Georgia, serif); font-size: clamp(21px, 4.8vw, 34px); /* yedek: vw (kapsayıcı yoksa) */
+  font-size: clamp(21px, 6cqi, 34px); /* container query birimi — css-layout §4 */
+  font-weight: 700; line-height: 1.25; color: var(--c-brand, #7A1526); text-wrap: balance; }
+/* ---- blok 13 ---- */
+.core-header .core-bar__wrap.core-bar__wrap { justify-content: flex-start; gap: 8px; }
+.core-header .core-bar__wrap > .core-brand { flex: 1 1 auto; min-width: 0; }
+.core-header .core-bar__wrap > .core-icon-btn { flex: 0 0 48px; width: 48px; height: 48px; margin: 0; box-sizing: border-box; }
+.core-header .core-brand__text { min-width: 0; overflow-wrap: anywhere; }
+/* ---- blok 14 ---- */
+/* V19 — yalnızca fiyat kutularındaki metinlerin okunabilirliği */
+.size-card .bta-price-box.bta-price-kraft { --price-ink:#38210C; }
+.size-card .bta-price-box.bta-price-white { --price-ink:#2B1A1E; }
+.size-card .bta-price-box.bta-price-color { --price-ink:#64101F; }
+.size-card .bta-price-box > span { font-family:system-ui,-apple-system,"Segoe UI",sans-serif !important; color:var(--price-ink) !important; opacity:1 !important; font-size:12px !important; font-weight:700 !important; line-height:1.35 !important; letter-spacing:0 !important; }
+.size-card .bta-price-box > span + span { font-size:clamp(14px,3.8vw,16px) !important; font-weight:800 !important; line-height:1.3 !important; font-variant-numeric:tabular-nums; }
+/* ---- blok 15 ---- */
+/* Koyu zeminli ana eylemlerde beyaz yazı ve ikon. */
+#modalAddToCartBtn,#cartEmptyConfigureBtn,#cart-confirm-delete,.bta-cart-actions .bta-cart-continue{background:#7A1526!important;color:#fff!important;}
+#modalAddToCartBtn:hover,#cartEmptyConfigureBtn:hover,#cart-confirm-delete:hover,.bta-cart-actions .bta-cart-continue:hover{background:#641120!important;color:#fff!important;}
+#modalAddToCartBtn *,#cartEmptyConfigureBtn *,#cart-confirm-delete *,.bta-cart-actions .bta-cart-continue *{color:inherit!important;}
+#cartModalWhatsAppBtn,#cartModalWhatsAppBtn *{color:#FFFFFF!important;}
+.ft .ll a{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);color:var(--on-brand);font-size:.76rem;font-weight:600;line-height:1.5;text-align:left;text-decoration:none;min-width:0;overflow-wrap:anywhere;transition:border-color .2s,background .2s;}
+.ft .ll a:hover{border-color:var(--kraft);background:rgba(255,255,255,.1);}
+.ft .ll a:focus-visible{outline:3px solid var(--kraft);outline-offset:2px;}
+@media(max-width:767px){.legal .ll a:last-child{grid-column:1 / -1;}}
+/* ---- blok 16 ---- */
+.ft #ll a span{color:inherit!important;}
+.ft .legal>span{color:#fff!important;opacity:1!important;font-size:15px;font-weight:700;}
+@media(max-width:600px){.ft .legal .ll{grid-template-columns:minmax(0,1fr);}}
+/* ---- blok 17 ---- */
+.bta-modal-price-summary{background:var(--c-surface,#fff);color:var(--c-text,#2B1A1E);border:1px solid var(--c-border,#E6D9C0);border-radius:12px;padding:12px;display:grid;gap:8px;font-size:13px;line-height:1.4}
+.bta-modal-price-summary .bta-price-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bta-modal-price-summary strong{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bta-modal-price-summary .bta-price-grand{border-top:1px solid var(--c-border,#E6D9C0);padding-top:10px;font-weight:700;color:var(--c-brand,#7A1526)}
+.bta-modal-price-summary .bta-price-grand strong{font-size:22px;line-height:1.2}
+.bta-modal-price-summary small{display:block;font-size:11px;color:var(--c-muted,#6B5A55);font-weight:500}
+/* ---- blok 18 ---- */
+#cartItemsContainer:not(.hidden){display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 18px;}
+#cartItemsContainer .bta-cart-product{margin:0;flex:none;min-width:0;padding:14px;border:1px solid var(--c-border,#e6d9c0);border-radius:16px;background:var(--c-surface,#fff);color:var(--c-text,#2b1a1e);box-shadow:0 3px 10px rgb(43 26 30 / .07);display:grid;gap:12px;}
+.bta-cart-product-head{display:flex;align-items:center;gap:11px;min-width:0;}
+.bta-cart-product-swatch{width:44px;height:48px;border:1px solid;border-radius:10px;flex:none;box-shadow:inset 0 0 0 3px rgb(255 255 255 / .17);}
+.bta-cart-product-name{display:grid;gap:4px;flex:1;min-width:0;}
+.bta-cart-product-name strong{font-size:16px;line-height:1.3;color:var(--c-text,#2b1a1e);overflow-wrap:anywhere;}
+.bta-cart-product-name span{font-size:13px;color:var(--c-muted,#6b5a55);}
+.bta-cart-remove{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--c-border,#e6d9c0);border-radius:12px;color:var(--c-brand,#7a1526);background:var(--c-surface,#fff);cursor:pointer;}
+.bta-cart-remove .material-symbols-outlined{font-size:20px;}
+.bta-cart-unit,.bta-cart-quantity,.bta-cart-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0;}
+.bta-cart-unit{padding-top:10px;border-top:1px solid var(--c-border,#e6d9c0);}
+.bta-cart-unit>span,.bta-cart-quantity>span,.bta-cart-line>span{font-size:13px;font-weight:600;color:var(--c-muted,#6b5a55);}
+.bta-cart-unit small{font-size:11px;font-weight:400;}
+.bta-cart-unit strong{font-size:13px;font-variant-numeric:tabular-nums;}
+.bta-cart-stepper{display:grid;grid-template-columns:44px minmax(48px,auto) 44px;align-items:center;border:1px solid var(--c-border,#e6d9c0);border-radius:12px;overflow:hidden;background:var(--c-bg,#fbf5ea);}
+.bta-cart-stepper button{width:44px;height:44px;display:grid;place-items:center;font-size:23px;font-weight:600;color:var(--c-brand,#7a1526);cursor:pointer;}
+.bta-cart-stepper strong{text-align:center;font-size:15px;padding:0 8px;font-variant-numeric:tabular-nums;}
+.bta-cart-line{padding:12px;border:1px solid var(--c-border,#e6d9c0);border-radius:10px;background:var(--c-bg,#fbf5ea);}
+.bta-cart-line small{display:block;font-size:11px;font-weight:400;margin-top:2px;}
+.bta-cart-line strong{font-size:18px;line-height:1.2;color:var(--c-brand,#7a1526);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.bta-cart-stepper button:focus-visible,.bta-cart-remove:focus-visible{outline:2px solid var(--c-focus,#7a1526);outline-offset:-3px;}
+@media(max-width:350px){#cartItemsContainer .bta-cart-product{padding:10px;gap:10px}.bta-cart-product-name strong{font-size:14px}.bta-cart-line strong{font-size:16px}.bta-cart-product-swatch{width:34px;height:40px}}
+/* ---- blok 19 ---- */
+/* V27 — fluid type and compact, accessible mobile layout */
+:root {--bta-body:clamp(13px,calc(11px + .65vw),16px);--bta-small:clamp(11px,calc(10px + .35vw),13px);--bta-heading:clamp(15px,calc(13px + .65vw),20px);--bta-space:clamp(10px,3vw,18px);}
+#main,.ft,#orderModalSheet,#cartModalSheet{font-size:var(--bta-body);min-width:0;}
+#main .size-card .font-title-md{font-size:var(--bta-heading);}
+#main .size-card .bta-price-box>span{font-size:var(--bta-small)!important;}
+#main .size-card .bta-price-box>span+span{font-size:clamp(13px,4.2vw,16px)!important;}
+#main > div > section:has(> .bta-price-list-title) {
+  container: baslik / inline-size;
+  container-type: inline-size;
+}
+#main .size-card{min-width:0;}
+#orderModalSheet,#cartModalSheet{max-height:calc(100dvh - 24px);min-width:0;}
+#cartModalSheet{overflow-y:auto;overscroll-behavior:contain;}
+#cartItemsContainer:not(.hidden){flex:0 0 auto;max-height:none;min-height:0;overflow:visible;}
+#cartModalSheet>div,#orderModalSheet>div{min-width:0;flex-shrink:0;}
+#orderModalSheet>div:nth-child(2){overflow:visible;}
+#cartModalSheet>div:last-child .flex.items-center.justify-between,.bta-modal-price-summary .bta-price-row{gap:8px;min-width:0;}
+#cartModalSheet>div:last-child .flex.items-center.justify-between>span:last-child,.bta-modal-price-summary strong{flex-shrink:0;}
+#cartModalSheet .bta-cart-product-name strong{font-size:var(--bta-heading);}
+#cartModalSheet .bta-cart-unit>span,#cartModalSheet .bta-cart-unit strong,#cartModalSheet .bta-cart-quantity>span,#cartModalSheet .bta-cart-line>span{font-size:var(--bta-body);}
+#cartModalSheet .bta-cart-product-name span,#cartModalSheet small,.bta-modal-price-summary small{font-size:var(--bta-small);}
+#cartModalSheet .bta-cart-line strong,#cartGrandTotal,#modalTotalPrice{font-size:clamp(17px,5vw,22px);}
+#cartModalSheet .bta-cart-stepper strong{font-size:var(--bta-body);}
+#closeCartModalBtn,#closeOrderModalBtn{width:44px;height:44px;flex:0 0 44px;}
+#modalAddToCartBtn,#cartModalWhatsAppBtn,.bta-cart-action{height:auto;min-height:48px;font-size:var(--bta-body);white-space:normal;text-align:center;line-height:1.3;padding-block:8px;}
+#compactQtyRow button{min-height:44px;font-size:var(--bta-body);}
+.bta-modal-price-summary{font-size:var(--bta-body);}
+@media(max-width:380px){
+ #main section.px-margin-mobile{padding-inline:10px;}
+ #main .size-card{padding:10px;}
+ #main .size-card .bta-price-box{padding-inline:2px!important;}
+ .core-header .core-bar__wrap{padding-inline:8px;gap:8px;}
+ .core-header .core-brand{gap:5px;}
+ .core-header .core-brand-mark{width:34px;height:34px;}
+ .core-header .core-brand__text b{font-size:clamp(12px,3.8vw,15px);line-height:1.2;}
+ .core-header .core-brand__text small{font-size:10px;line-height:1.2;}
+ .core-bottomnav__link{min-width:0;font-size:11px;}
+ #orderModalBackdrop,#cartModalBackdrop{padding:8px;}
+ #orderModalSheet,#cartModalSheet{max-height:calc(100dvh - 16px);}
+ #orderModalSheet>div.px-5,#cartModalSheet>div.px-5{padding-inline:12px;}
+ #cartModalSheet>div:last-child{padding:10px;}
+ #cartItemsContainer:not(.hidden){padding:10px;gap:10px;}
+ #cartItemsContainer .bta-cart-product{padding:10px;gap:10px;}
+ #colorGrid{column-gap:6px;max-width:100%;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));}
+ #colorGrid button{width:44px;height:44px;}
+ #orderModalSheet .bta-modal-price-summary{padding:10px;}
+ .bta-cart-actions{gap:6px;}
+ .bta-cart-actions .bta-cart-action{padding-inline:5px;gap:4px;}
+ .bta-cart-actions .bta-cart-action svg{flex-shrink:0;width:16px;height:16px;}
+ .bta-cart-unit,.bta-cart-line{gap:5px;}
+ #cartModalSheet>div:last-child .flex.items-center.justify-between>span:first-child{overflow-wrap:anywhere;}
+ #cartGrandTotal{white-space:nowrap;}
+ #cartToast{max-width:calc(100vw - 24px);width:max-content;white-space:normal;}
+}
+/* ---- blok 20 ---- */
+#cartModalSheet{max-width:480px;overflow-y:auto;}
+#cartModalSheet>div:first-child{padding:4px 12px;}
+#cartModalSheet>div:first-child>div:first-child{display:none;}
+#cartItemsContainer:not(.hidden){padding:7px 9px;gap:6px;flex:0 0 auto;}
+#cartItemsContainer .bta-cart-product{padding:5px 8px;gap:2px 8px;grid-template-columns:minmax(0,1fr) auto;border-radius:10px;box-shadow:0 2px 5px rgb(43 26 30 / .06);}
+#cartModalSheet .bta-cart-product-head{grid-column:1/-1;gap:7px;}
+#cartModalSheet .bta-cart-product-swatch{width:22px;height:30px;border-radius:5px;}
+#cartModalSheet .bta-cart-product-name{gap:1px;}
+#cartModalSheet .bta-cart-product-name strong{font-size:clamp(13px,3.6vw,15px);line-height:1.2;}
+#cartModalSheet .bta-cart-product-name span{font-size:clamp(11px,2.8vw,12px);line-height:1.25;}
+#cartModalSheet .bta-cart-product-name small{font-size:10px;}
+#cartModalSheet .bta-cart-remove{width:44px;height:44px;border:0;background:transparent;}
+#cartModalSheet .bta-cart-quantity{justify-content:start;}
+#cartModalSheet .bta-cart-stepper{grid-template-columns:44px minmax(28px,auto) 44px;border-radius:8px;}
+#cartModalSheet .bta-cart-stepper strong{font-size:12px;padding:0 3px;}
+#cartModalSheet .bta-cart-stepper button{font-size:19px;}
+#cartModalSheet .bta-cart-line{padding:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;text-align:right;}
+#cartModalSheet .bta-cart-line>span{font-size:10px;line-height:1.2;}
+#cartModalSheet .bta-cart-line small{display:inline;font-size:10px;margin:0;}
+#cartModalSheet .bta-cart-line strong{font-size:clamp(13px,3.7vw,16px);line-height:1.2;}
+#cartModalSheet>div:last-child{padding:8px 10px;gap:6px;}
+#cartModalSheet>div:last-child>div:first-child{padding:7px 9px;gap:3px;}
+#cartModalSheet>div:last-child>div:last-child{gap:5px;}
+#cartModalSheet #cartGrandTotal{font-size:clamp(16px,4.5vw,20px);}
+#cartModalSheet #cartModalWhatsAppBtn,#cartModalSheet .bta-cart-action{min-height:44px;padding-block:5px;font-size:12px;}
+@media(min-height:760px){#cartModalSheet{overflow:hidden;}#cartItemsContainer:not(.hidden){flex:1 1 auto;overflow-y:auto;min-height:80px;}}
+/* ---- blok 21 ---- */
+.bta-cart-unit-emphasis{color:#7A1526 !important;font-weight:800 !important;} @media(prefers-color-scheme:dark){.bta-cart-unit-emphasis{color:var(--c-brand,#7A1526) !important;}}
+/* ---- blok 22 ---- */
+#orderModalSheet{max-width:420px;overscroll-behavior:contain;max-height:calc(100dvh - 16px);}
+#orderModalSheet>div:first-child{padding:4px 12px;}
+#orderModalSheet>div:first-child>div:first-child{display:none;}
+#orderModalSheet>div:first-child .font-headline-sm{font-size:clamp(15px,4vw,17px);line-height:1.2;}
+#modalHeaderSub{font-size:11px;line-height:1.3;}
+#orderModalSheet>div:nth-child(2){padding:6px 12px 8px;display:grid;gap:6px;}
+#orderModalSheet>div:nth-child(2)>div{margin:0!important;gap:4px;padding-top:4px;}
+#orderModalSheet>div:nth-child(2)>div:first-child{padding-top:0;}
+#orderModalSheet #colorSupportAlert{padding:3px 6px;gap:4px;box-shadow:none;}
+#orderModalSheet #colorSupportAlert p{font-size:11px;line-height:1.25;}
+#orderModalSheet #colorGrid{width:100%;max-width:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:0;margin:0;}
+#orderModalSheet #colorGrid.grid-cols-2{grid-template-columns:repeat(2,44px);justify-content:start;gap:8px;}
+#orderModalSheet #colorGrid button{width:44px;height:44px;padding:5px;transform:none;box-shadow:none;}
+#orderModalSheet #colorGrid button:focus-visible{outline:2px solid var(--c-focus,#7a1526);outline-offset:-2px;}
+#orderModalSheet #colorGrid+div{padding:2px 0;border:0;background:transparent;gap:5px;line-height:1.2;}
+#orderModalSheet #colorGrid+div>div{min-width:0;}
+#orderModalSheet #colorCountIndicator{white-space:nowrap;font-size:10px;}
+#orderModalSheet>div:nth-child(2)>div:nth-child(2)>div:nth-child(2){gap:4px;}
+#orderModalSheet #modalQtyMinus,#orderModalSheet #modalQtyPlus{width:44px;height:44px;flex:none;}
+#orderModalSheet div:has(> #modalQtyMinus){padding:2px 4px;border-radius:10px;}
+#orderModalSheet #modalQtyDisplay{font-size:20px;}
+#orderModalSheet #compactQtyRow{padding:0;gap:4px;}
+#orderModalSheet #compactQtyRow button{min-height:44px;padding:0 2px;font-size:12px;}
+#orderModalSheet .bta-modal-price-summary{padding:6px 9px;gap:3px;font-size:12px;line-height:1.3;}
+#orderModalSheet .bta-price-grand{padding-top:5px;}
+#orderModalSheet .bta-price-grand small{display:inline;font-size:10px;margin-left:4px;}
+#orderModalSheet #modalTotalPrice{font-size:clamp(16px,4.5vw,19px);}
+#orderModalSheet #modalUnitPrice{color:var(--c-brand,#7a1526);font-weight:800;}
+#orderModalSheet .bta-modal-price-summary+div{gap:4px;}
+#orderModalSheet #modalAddToCartBtn{min-height:44px;padding:4px 6px;font-size:13px;}
+#orderModalSheet #modalWhatsAppBtn,#orderModalSheet #openCartFromConfigBtn{min-height:44px;height:auto;padding:4px;font-size:12px;line-height:1.2;text-align:center;}
+@media(min-width:390px){#orderModalSheet #colorGrid:not(.grid-cols-2){grid-template-columns:repeat(7,minmax(0,1fr));}}
+@media(max-width:350px){#orderModalSheet>div:nth-child(2){padding-inline:8px;}#orderModalSheet #colorGrid+div>div span.font-medium{font-size:10px;}#orderModalSheet .bta-price-row{gap:4px;}}
+
+/* ==========================================================================
+   Modern CSS katmanı — guide: css/atrule-support-conditionals,
+   css/design-token-reactivity, css/dynamic-sibling-styling
+   ========================================================================== */
+
+/* 1) Koşullu özellik: metin sarma iyileştirmeleri yalnız destekleyen tarayıcıda.
+      @supports at-rule(@media) kullanılmaz — zaten her tarayıcı @media bilir.
+      Burada özellik düzeyinde koşullama yapılır (önerilen yol). */
+@supports (text-wrap: pretty) {
+  .size-card .font-title-md,
+  .bta-price-list-title,
+  .lg-b p {
+    text-wrap: pretty;
+  }
+}
+
+/* 2) Tepkisel tasarım tokenı: katalog yoğunluğu bir üst kaptan gelir.
+      Varsayılan değer burada tanımlı; kullanan kap değiştirebilir.
+      Kullanım: <div class="katalog" style="--bta-yogunluk: siki"> ile kartlar sıkışır. */
+@container style(--bta-yogunluk: siki) {
+  .size-card { padding-block: 0.375rem; gap: 0.25rem; }
+  .size-card .bta-price-box { padding-block: 0.125rem; }
+}
+
+/* 3) Kardeş sayısına göre gecikme: renk swatch'ları sırayla belirir.
+      sibling-index() desteklenmiyorsa kural sessizce düşer (gecikme olmaz). */
+#colorGrid > button { transition-delay: 0ms; } /* yedek: desteklemeyen tarayıcı */
+
+@supports (z-index: sibling-index()) {
+  #colorGrid > button {
+    transition-delay: calc((sibling-index() - 1) * 12ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #colorGrid > button { transition-delay: 0ms; }
+  }
+}
+
+/* ==========================================================================
+   Grup 3 (devam) — guide: calculate-with-intrinsic-sizes,
+   child-state-based-styling, content-based-styling, css-layout
+   ========================================================================== */
+
+/* 4) calc-size(): görünür sayfada ölçü etiketini içeriğe göre sınırla.
+      Kural: her calc-size() satırından ÖNCE standart bir yedek gelir.
+      (Basit 0→auto geçişleri için interpolate-size kullanılır; calc-size yalnız
+       hesap gerektiğinde devreye girer — guide'ın MANDATORY ayrımı.) */
+
+
+/* 4b) calc-size(): kısa fiyat etiketi — içeriğin doğal genişliği + 0.25rem pay.
+       Kısa metin olduğu için satır kırılmaz; yerleşim ölçümü değişmez. */
+.bta-price-box .font-label-md { inline-size: fit-content; }
+@supports (inline-size: calc-size(fit-content, size + 0px)) {
+  .bta-price-box .font-label-md {
+    inline-size: calc-size(fit-content, min(size + 0.25rem, 100%));
+  }
+}
+
+/* 5) Çocuk durumuna göre ebeveyn biçimi — :has() ile işaret sınıfı yok.
+      Kart seçiliyse (JS .active ekler) fiyat kutuları vurgulanır; ayrıca
+      kart içindeki "Yapılandır" çağrısı seçiliyken gizlenir. */
+/* Seçim durumu: JS'in eklediği sınıflar yerine çocuk durumundan türetilir.
+   Ek bir boya eklenmez — yalnız var olan görünümü :has() ile ifade eder. */
+.size-card:has(> .flex .status-indicator.bg-secondary) {
+  outline-color: currentColor;
+}
+
+/* 6) İçeriğe göre biçim — :has() ile DOM içeriğinden yerleşim türetme.
+      Fiyat kutusu olmayan (ürün ailesi) kartlar tek satır; fiyatlı kartlar
+      üç sütun ızgara. Sınıf adı üretilmiyor, içerik belirliyor. */
+#boxSizeList > .size-card:not(:has(.bta-price-box)) { gap: 0.25rem; }
+#boxSizeList > .size-card:not(:has(.bta-price-box)) .status-indicator { display: none; }
+
+/* 7) Yerleşim: başlık ve katalog tek sütun akışında; ölçü ızgarası
+      içerik genişliğine göre kendini kurar (media query yerine intrinsic). */
+
+/* Akışkan ölçek — container query birimi (guide: css/fluid-scaling §Fallback)
+   Destek varsa başlık ekran değil KABI ölçekler; ölçek sınırı 21–34px korunur. */
+@supports (font-size: 1cqi) {
+  #main .bta-price-list-title {
+    font-size: clamp(21px, 6cqi, 34px);
+  }
+}
+
+/* ── #20 individual-transform-properties ─────────────────────────────────────
+   Kartlar ve düğmeler `hover`/`active` durumunda `transform` yerine tek tek
+   `scale`/`translate` kullanır. MANDATORY: Temel durumda kimlik dönüşümü
+   tanımlanır — durum değişince yığın bağlamı/z-index kayması olmaz. */
+.size-card,
+.core-bottomnav__link,
+.core-icon-btn {
+  translate: 0 0;
+  rotate: 0deg;
+  scale: 1;
+}
+.size-card:hover { translate: 0 -1px; }
+.core-icon-btn:active { scale: 0.94; }
+.core-bottomnav__link:active { scale: 0.96; }
+
+@media (prefers-reduced-motion: reduce) {
+  .size-card:hover,
+  .core-icon-btn:active,
+  .core-bottomnav__link:active { translate: 0 0; scale: 1; }
+}
+
+/* ── Grup 5 (21–25) ──────────────────────────────────────────────────────── */
+
+/* #21 overflow-clipping-control — yuvarlatılmış kartlarda alt öğe gölgesi
+   kırpılmasın: clip + ölçülü taşma payı. Yedek: `hidden` (mevcut davranış). */
+.size-card { overflow: hidden; }
+@supports (overflow-clip-margin: content-box) {
+  .size-card {
+    /* MANDATORY: clip olmadan overflow-clip-margin yok sayılır */
+    overflow: clip;
+    overflow-clip-margin: 2px; /* odak halkasının dış çizgisi kırpılmasın */
+  }
+}
+
+/* #22 reduce-style-repetition — akışkan ölçek formülü tek yerde: `@function`
+   ile ifade edilir, önceki satır düz `clamp()` yedeği olarak durur.
+   MANDATORY (guide): yedek değer fonksiyondan ÖNCE yazılır. */
+@function --akiskan-olcek(--min <length>, --tercih <length>, --maks <length>) {
+  result: clamp(var(--min), var(--tercih), var(--maks)); /* MANDATORY: varsayılan önce */
+}
+@supports (font-size: 6cqi) {
+  #main .bta-price-list-title {
+    font-size: clamp(21px, 6cqi, 34px); /* yedek */
+    font-size: --akiskan-olcek(21px, 6cqi, 34px);
+  }
+}
+
+/* #23 responsive-design — sabit kırılma noktaları yerine akışkan/konteyner
+   tabanlı uyarlama. Görünür çıktı değişmez: yalnız yerleşim bağlamı tanımlanır. */
+#boxSizeList { flex-wrap: nowrap; }
+
+/* #24 selector-atrule-combinations — birleşik filtreyi custom property'de topla;
+   kural gövdesi tek yerde kalsın (tema × boyut × yoğunluk). */
+#boxSizeList { --bta-kutu-olcu: normal; }
+@container (min-width: 30rem) {
+  #boxSizeList { --bta-kutu-olcu: genis; }
+}
+
+/* #25 size-aware-styling — kart kabı ölçülür; geniş kapta ölçü etiketi büyür. */
+.size-card { container-type: inline-size; }
+@container (min-width: 20rem) {
+  .size-card .font-title-md { letter-spacing: 0; }
+}
+
+/* #27 usage-aware-component-variations — anlamsal bağlam bayrağı.
+   Kapsayıcı yalnızca bağlamı işaretler; bileşen kendi kendine uyum sağlar
+   (soyundan seçici iki tarafı da birbirine bağlamaz).
+   MANDATORY: style query, özelliğin TANIMLANDIĞI öğeyi eşleştiremez. */
+#core-drawer { --bta-baglam: menu; }
+#cartModalSheet { --bta-baglam: sepet; }
+#boxSizeList { --bta-baglam: katalog; }
+
+@container style(--bta-baglam: katalog) {
+  .bta-price-box { text-align: center; } /* katalogda fiyat ortalanır */
+}
+@container style(--bta-baglam: sepet) {
+  .bta-price-box { text-align: end; }    /* sepette sağa yaslanır */
+}
+
+/* ── Grup 14 (66–70) ─────────────────────────────────────────────────────── */
+
+/* #67 defer-rendering-heavy-content — ekran dışındaki yoğun bölümlerin
+   çizimini ertele. `content-visibility: auto` yalnız ÇİZİMİ erteler; DOM,
+   erişilebilirlik ağacı ve Ctrl+F araması aynen çalışır. `contain-intrinsic-size`
+   ile kaydırma çubuğu zıplaması önlenir (tahmini yükseklik mobil ölçümden). */
+#main > div > section {
+  content-visibility: auto;
+  /* 600px = 37.5rem; guide (performance) `px` yerine `rem`/`lh` önerir:
+     kök yazı ölçeği büyütülünce yer tutucu da büyür, kayma olmaz. */
+  contain-intrinsic-size: auto 37.5rem;
+}
+
+/* #87 performance — izole UI bileşenlerinde açık containment.
+   Modal sayfaları kendi yerleşimini taşır; iç değişiklikler sayfa çapında
+   yeniden yerleşim tetiklemesin (guide: "contain: layout style paint"). */
+#orderModalSheet,
+#cartModalSheet {
+  contain: layout style paint;
+}

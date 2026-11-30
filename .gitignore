@@ -1,0 +1,53 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# build
+dist/
+build/
+out/
+.output/
+.astro/
+.next/
+.nuxt/
+.vite/
+.svelte-kit/
+coverage/
+*.tsbuildinfo
+
+# env
+.env
+.env.*
+!.env.example
+
+# logs & os
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# test artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# caches
+.cache/
+.eslintcache
+.stylelintcache
+
+# web/ — yerel önizleme sembolik bağı (/tmp'ye işaret eder, asla commit edilmez)
+web/node_modules
+
+# os
+.sudo_as_admin_successful
+
+# npm önbelleği (repoya girmez; yerel kurulum artığı)
+.npm/
