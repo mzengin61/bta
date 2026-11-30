@@ -200,6 +200,10 @@ const SAYFA_YOLU = process.env.SAYFA_YOLU || (ORTAM_URL ? '/' : '/kraft-canta-fi
 const TAM_ADRES = PROD_KOK + (SAYFA_YOLU === '/' ? '/' : SAYFA_YOLU);
 /* Önizleme dağıtımları (deploy preview / branch) dizine girmemeli. */
 const ONIZLEME = !!(process.env.CONTEXT && process.env.CONTEXT !== 'production');
+/* Demo/test yayını: DEMO_NOINDEX=1 iken sayfa hiçbir arama motoruna girmez.
+   Asıl yayına geçerken bu değişken kaldırılır (netlify.toml). */
+const DEMO = process.env.DEMO_NOINDEX === '1';
+const DIZINE_KAPALI = ONIZLEME || DEMO;
 const BASLIK = 'Bordo Tasarım Ambalaj | Kraft Çanta Fiyat Listesi';
 const ACIKLAMA =
   "Kraft çanta ve ambalaj fiyat listesi: 7 standart ölçü, 13 renk, 50'lik adım. " +
@@ -208,7 +212,7 @@ const ACIKLAMA =
 const metaBlok = [
   `<meta name="description" content="${ACIKLAMA}"/>`,
   `<link rel="canonical" href="${TAM_ADRES}"/>`,
-  `<meta name="robots" content="${ONIZLEME ? 'noindex,nofollow' : 'index,follow'}"/>`,
+  `<meta name="robots" content="${DIZINE_KAPALI ? 'noindex,nofollow,noarchive' : 'index,follow'}"/>`,
   `<meta name="theme-color" content="#7A1526" media="(prefers-color-scheme: light)"/>`,
   `<meta name="theme-color" content="#2B1A1E" media="(prefers-color-scheme: dark)"/>`,
   `<meta property="og:type" content="website"/>`,

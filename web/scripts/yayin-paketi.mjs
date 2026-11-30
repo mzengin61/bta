@@ -48,7 +48,14 @@ await cp(join(WEB, 'js'), join(DIST, 'js'), { recursive: true });
 /* Netlify'da önizleme/ön-yayın alan adları dizine girmesin; asıl alan adı
    (URL env) dışındaki her yerde noindex. */
 const alan = (process.env.URL || 'https://www.btambalaj.com').replace(/\/$/, '');
-const robots = `User-agent: *
+/* Demo/test yayını: DEMO_NOINDEX=1 iken tüm botlar kapalı, sitemap verilmez. */
+const DEMO = process.env.DEMO_NOINDEX === '1';
+const robots = DEMO
+  ? `# Demo/test yayını — arama motorlarına kapalı.
+User-agent: *
+Disallow: /
+`
+  : `User-agent: *
 Allow: /
 
 # Arama motorları için asıl adres
@@ -58,6 +65,11 @@ await writeFile(join(DIST, 'robots.txt'), robots, 'utf8');
 
 /* ---- 3. sitemap.xml --------------------------------------------------- */
 const bugun = new Date().toISOString().slice(0, 10);
+/* Demo modunda sitemap hiç yazılmaz. */
+const SITEMAP_YAZ = !DEMO;
+if (DEMO) {
+  console.log('  mod: DEMO — robots Disallow, sitemap yok, sayfa noindex');
+}
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -68,7 +80,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
   </url>
 </urlset>
 `;
-await writeFile(join(DIST, 'sitemap.xml'), sitemap, 'utf8');
+if (SITEMAP_YAZ) await writeFile(join(DIST, 'sitemap.xml'), sitemap, 'utf8');
 
 /* ---- 4. Özet ---------------------------------------------------------- */
 const html = await readFile(join(DIST, 'index.html'), 'utf8');
@@ -78,5 +90,5 @@ const say = (re) => (html.match(re) ?? []).length;
 console.log('dist/ hazır:');
 console.log(`  index.html ${kib(Buffer.byteLength(html))} · ${say(/<script[^>]*src=/g)} script · ${say(/<link[^>]*stylesheet/g)} css`);
 console.log(`  canonical: ${(html.match(/rel="canonical" href="([^"]+)"/) ?? [])[1] ?? '—'}`);
-console.log(`  404.html · og-kraft-canta.jpg · robots.txt · sitemap.xml · css/ · js/`);
+console.log(`  404.html · og-kraft-canta.jpg · robots.txt${SITEMAP_YAZ ? ' · sitemap.xml' : ''} · css/ · js/`);
 console.log(`  yayın kökü: dist/`);

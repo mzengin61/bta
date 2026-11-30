@@ -4,6 +4,23 @@ Site: **Kraft Çanta Fiyat Paneli** (`web/`) · Yayın paketi: `dist/`
 
 ---
 
+## 0. Demo modu (şu an açık)
+
+`netlify.toml` içinde `DEMO_NOINDEX = "1"`. Bu modda:
+
+- `robots.txt` → `Disallow: /` (tüm botlar kapalı)
+- `<meta name="robots" content="noindex,nofollow,noarchive">`
+- `sitemap.xml` üretilmez
+
+**Asıl yayına geçerken:** `netlify.toml`'daki `DEMO_NOINDEX = "1"` satırını silin
+(veya `"0"` yapın) → bir sonraki deploy'da otomatik olarak dizine açılır.
+Hiçbir başka değişiklik gerekmez.
+
+> Demo sitesini tamamen kaldırmak için: Netlify → Site configuration →
+> General → **Delete this site**. Depo GitHub'da kalır, sitenin hiçbir izi kalmaz.
+
+---
+
 ## 1. Netlify'a bağlama (tek seferlik)
 
 ### Yol A — Git ile (önerilen, otomatik güncellenir)

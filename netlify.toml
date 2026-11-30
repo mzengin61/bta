@@ -19,6 +19,9 @@
 [build.environment]
   NETLIFY_NEXT_BADGE = "false"
   NODE_VERSION = "20"
+  # Demo/test yayını: arama motorlarına kapalı (robots Disallow + noindex).
+  # Asıl yayına geçerken bu satırı silin (veya "0" yapın) → dizine açılır.
+  DEMO_NOINDEX = "1"
   NPM_FLAGS    = "--no-audit --no-fund"
 
 # ---------------------------------------------------------------------------
