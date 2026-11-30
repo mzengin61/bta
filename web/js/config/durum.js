@@ -2,7 +2,7 @@
  * js/config/durum.js — Konfigüratör durumu (tek kaynak, gözlemlenebilir)
  * Fiyat YAZMAZ; birim fiyat js/data/fiyatlar.js matrisinden türetilir.
  */
-import { olcuBulBoyut, rengeGoreBirimFiyat, ADET } from '../data/fiyatlar.js';
+import { olcuBulBoyut, rengeGoreBirimFiyatKurus, ADET } from '../data/fiyatlar.js';
 import { VARSAYILAN_RENK, renkBul, standartRenkler } from '../data/renkler.js';
 
 /** Referans davranışı: açılışta 45 × 15 × 50 cm, Kraft, 100 adet. */
@@ -45,16 +45,21 @@ export function durumOlustur(baslangic = BASLANGIC) {
       return this.tumRenkler ? undefined : standartRenkler();
     },
 
-    /** Aktif konfigürasyonun KDV hariç birim fiyatı. */
-    get birimFiyat() {
+    /** Aktif konfigürasyonun KDV hariç birim fiyatı — KURUŞ. */
+    get birimFiyatKurus() {
       const olcu = this.olcu;
       if (!olcu) return 0;
-      return rengeGoreBirimFiyat(olcu, durum.renkId) ?? rengeGoreBirimFiyat(olcu, 'kraft') ?? 0;
+      return rengeGoreBirimFiyatKurus(olcu, durum.renkId) ?? rengeGoreBirimFiyatKurus(olcu, 'kraft') ?? 0;
     },
 
-    /** Aktif konfigürasyonun KDV hariç toplamı. */
+    /** Aktif konfigürasyonun KDV hariç birim fiyatı — TL (gösterim). */
+    get birimFiyat() {
+      return this.birimFiyatKurus / 100;
+    },
+
+    /** Aktif konfigürasyonun KDV hariç toplamı (TL) — kuruş üzerinden. */
     get netTutar() {
-      return Math.round(this.birimFiyat * durum.adet * 100) / 100;
+      return Math.round(this.birimFiyatKurus * durum.adet) / 100;
     },
 
     dinle(fn) {
@@ -106,6 +111,7 @@ export function durumOlustur(baslangic = BASLANGIC) {
         h: durum.h,
         renkId: durum.renkId,
         birimFiyat: this.birimFiyat,
+        birimKurus: this.birimFiyatKurus,
         adet: durum.adet,
       };
     },

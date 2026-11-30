@@ -16,7 +16,8 @@ import { cekmeceleriOlustur } from './components/cekmeceler.js';
 import { onayDialoguOlustur } from './components/onay-dialogu.js';
 import { toastBileseniOlustur } from './components/toast.js';
 import { siparisMesaji } from './lib/mesaj.js';
-import { whatsappBaglantisi } from './data/iletisim.js';
+import { ILETISIM } from './data/iletisim.js';
+import { whatsappAdresi as whatsappAdresiUret } from './lib/mesaj.js';
 import { el } from './lib/dom.js';
 import { hataBildirimiBaslat } from './bta/hata-bildirimi.js';
 import { metinOlceginiUygula } from './bta/metin-olcegi.js';
@@ -28,13 +29,17 @@ export function uygulamayiBaslat() {
   const onay = onayDialoguOlustur();
   const onizleme = onizlemeBileseniOlustur();
 
-  /* WhatsApp bağlantısı: sepet boşsa aktif konfigürasyon, doluysa sepet özeti */
+  /* WhatsApp bağlantısı — TEK üretici (js/lib/mesaj.js):
+       • sepet doluysa → sepet mesajı (kalem kalem + toplamlar)
+       • sepet boşsa  → aktif konfigürasyonun tek kalemlik mesajı
+     Numara her durumda ILETISIM.whatsapp (tek kaynak). */
   const whatsappAdresi = () =>
-    whatsappBaglantisi(
+    whatsappAdresiUret(
       siparisMesaji({
         kalemler: sepet.kalemler,
         aktif: durum.sepetKalemi(),
       }),
+      ILETISIM.whatsapp,
     );
 
   let cekmeceler; // aşağıda atanır; geri çağrılar geç bağlanır

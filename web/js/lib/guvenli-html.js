@@ -25,7 +25,7 @@ const IZINLI_ETIKET = new Set([
 const IZINLI_OZNITELIK = new Set([
   'class', 'id', 'title', 'role', 'type', 'for',
   'aria-label', 'aria-hidden', 'aria-live', 'aria-describedby', 'aria-invalid',
-  'aria-current', 'aria-expanded', 'aria-controls',
+  'aria-current', 'aria-expanded', 'aria-controls', 'hidden',
   'data-id', 'data-action', 'data-qty', 'data-color', 'data-name', 'data-hex',
   'data-renk', 'data-kalem', 'data-color-picker',
   /* Sepet adet girdisi: sayı alanı. `value`/`min`/`step` yalnız sayısal

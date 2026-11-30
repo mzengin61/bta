@@ -33,7 +33,15 @@ await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 
 /* ---- 1. Çalışan dosyalar --------------------------------------------- */
-const dosyalar = ['index.html', '404.html', 'og-kraft-canta.jpg'];
+const dosyalar = [
+  'index.html',
+  '404.html',
+  /* Paylaşım görseli — adı v2: eski önizleme önbelleği kırılsın (1200×630, ~60 KB) */
+  'og-kraft-canta-v2.jpg',
+  /* Simgeler: dosya olarak servis edilir (veri URI'si Safari'de güvenilmez) */
+  'favicon-32.png',
+  'apple-touch-icon-180.png',
+];
 for (const d of dosyalar) {
   if (!(await varMi(join(WEB, d)))) {
     console.error(`✖ eksik dosya: web/${d} — önce "npm run build:web" çalıştırın.`);
@@ -112,5 +120,5 @@ const say = (re) => (html.match(re) ?? []).length;
 console.log('dist/ hazır:');
 console.log(`  index.html ${kib(Buffer.byteLength(html))} · ${say(/<script[^>]*src=/g)} script · ${say(/<link[^>]*stylesheet/g)} css`);
 console.log(`  canonical: ${(html.match(/rel="canonical" href="([^"]+)"/) ?? [])[1] ?? '—'}`);
-console.log(`  404.html · og-kraft-canta.jpg · robots.txt${DEMO ? ' · _headers' : ''}${SITEMAP_YAZ ? ' · sitemap.xml' : ''} · css/ · js/`);
+console.log(`  404.html · og-kraft-canta-v2.jpg · favicon-32.png · apple-touch-icon-180.png · robots.txt${DEMO ? ' · _headers' : ''}${SITEMAP_YAZ ? ' · sitemap.xml' : ''} · css/ · js/`);
 console.log(`  yayın kökü: dist/`);

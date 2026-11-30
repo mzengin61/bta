@@ -242,7 +242,12 @@ const ozet = (pg) => pg.evaluate(() => ({
     return { uzunluk: href.length, cozulen: decodeURIComponent(href.split('text=')[1] || '').slice(0, 60) };
   });
   ok('10. 7 kalemli link makul uzunlukta', r.uzunluk < 8000, `${r.uzunluk} karakter`);
-  ok('10b. Link çözülebiliyor', r.cozulen.startsWith('Merhaba, Bordo'), r.cozulen);
+  /* Yeni şablon (EK GÖREV 2): marka satırı kalın, ardından italik başlık. */
+  ok(
+    '10b. Link çözülebiliyor — marka + başlık',
+    r.cozulen.startsWith('**BORDO TASARIM AMBALAJ**') && r.cozulen.includes('Sipariş Talebi'),
+    r.cozulen.replace(/\n/g, ' ⏎ '),
+  );
   await pg.close();
 }
 

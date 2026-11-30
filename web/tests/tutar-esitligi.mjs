@@ -21,10 +21,28 @@ const srv = createServer(async (req, res) => {
 });
 await new Promise((r) => srv.listen(8840, r));
 
+/* Kart sırası = fiyat tablosu sırası (9 ölçü):
+   0 18×8×24 · 1 25×12×31 · 2 28×15×30 · 3 31×12×41 · 4 32×20×32
+   5 40×12×40 · 6 45×15×35 · 7 45×15×40 · 8 45×15×50
+   `beklenen` = EK GÖREV 3'teki kontrol örnekleri (elle verilen sayılar). */
 const SEPETLER = [
-  { ad: '1 kalem · 45×15×50 Kraft ×100', kalemler: [[6, 100]] },
-  { ad: '2 kalem · 25×12×31 ×250 + 18×8×24 ×100', kalemler: [[1, 250], [0, 100]] },
-  { ad: '3 kalem · karışık adetler', kalemler: [[0, 75], [3, 50], [4, 125]] },
+  {
+    ad: '45×15×50 Kraft ×100',
+    kalemler: [[8, 100]],
+    beklenen: { matrah: '800,00 ₺', kdv: '160,00 ₺', toplam: '960,00 ₺' },
+  },
+  {
+    ad: '18×8×24 Renkli ×50',
+    kalemler: [[0, 50]],
+    renk: 'bordo',
+    beklenen: { matrah: '235,00 ₺', kdv: '47,00 ₺', toplam: '282,00 ₺' },
+  },
+  {
+    ad: '31×12×41 Beyaz ×250',
+    kalemler: [[3, 250]],
+    renk: 'beyaz',
+    beklenen: { matrah: '1.525,00 ₺', kdv: '305,00 ₺', toplam: '1.830,00 ₺' },
+  },
 ];
 
 const b = await chromium.launch();
@@ -39,6 +57,10 @@ for (const senaryo of SEPETLER) {
   for (const [kart, adet] of senaryo.kalemler) {
     await pg.click(`#boxSizeList .size-card >> nth=${kart}`);
     await pg.waitForTimeout(350);
+    if (senaryo.renk) {
+      await pg.evaluate((r) => window.__bta.durum.renkSec(r), senaryo.renk);
+      await pg.waitForTimeout(200);
+    }
     await pg.evaluate((a) => { window.__bta.durum.adetAyarla(a); }, adet);
     await pg.waitForTimeout(120);
     await pg.click('#modalAddToCartBtn');
@@ -56,12 +78,15 @@ for (const senaryo of SEPETLER) {
       ekranMatrah: document.getElementById('cartSubtotal').textContent.trim(),
       ekranKdv: document.getElementById('cartVat').textContent.trim(),
       ekranToplam: document.getElementById('cartGrandTotal').textContent.trim(),
-      mesajAdet: al(/Toplam Adet: (\d+) Adet/),
-      mesajMatrah: al(/Ara Toplam \(KDV Hariç\): ([\d.,]+ ₺)/),
+      /* EK GÖREV 2 şablonu: "Toplam: 3 kalem, 400 adet",
+         "Ara toplam (KDV hariç): …", "KDV (%20): …", "**Genel toplam: …**" */
+      mesajAdet: al(/Toplam: \d+ kalem, ([\d.]+) adet/),
+      mesajMatrah: al(/Ara toplam \(KDV hariç\): ([\d.,]+ ₺)/),
       mesajKdv: al(/KDV \(%20\): ([\d.,]+ ₺)/),
-      mesajToplam: al(/GENEL TOPLAM \(KDV Dahil\): ([\d.,]+ ₺)/),
+      mesajToplam: al(/Genel toplam: ([\d.,]+ ₺)/),
       satirTutarlari: [...document.querySelectorAll('#cartItemsContainer .bta-cart-line strong')].map((e) => e.textContent.trim()),
-      mesajSatirTutarlari: [...metin.matchAll(/Tutar: ([\d.,]+ ₺)/g)].map((m) => m[1]),
+      /* Satır tutarı: "100 adet × 8,00 ₺ = 800,00 ₺" → son tutar */
+      mesajSatirTutarlari: [...metin.matchAll(/adet × [\d.,]+ ₺ = ([\d.,]+ ₺)/g)].map((m) => m[1]),
     };
   });
 
@@ -71,7 +96,11 @@ for (const senaryo of SEPETLER) {
   const okKdv = esit(r.ekranKdv, r.mesajKdv);
   const okToplam = esit(r.ekranToplam, r.mesajToplam);
   const okSatir = JSON.stringify(r.satirTutarlari) === JSON.stringify(r.mesajSatirTutarlari);
-  const gecti = okAdet && okMatrah && okKdv && okToplam && okSatir;
+  /* Elle verilen kontrol örnekleriyle birebir karşılaştırma. */
+  const bek = senaryo.beklenen;
+  const okBeklenen =
+    r.ekranMatrah === bek.matrah && r.ekranKdv === bek.kdv && r.ekranToplam === bek.toplam;
+  const gecti = okAdet && okMatrah && okKdv && okToplam && okSatir && okBeklenen;
   hepsiGecti = hepsiGecti && gecti;
 
   satirlar.push({
@@ -82,6 +111,7 @@ for (const senaryo of SEPETLER) {
     kdv: `${r.ekranKdv} / ${r.mesajKdv}`,
     adet: `${r.ekranAdet} / ${r.mesajAdet}`,
     satirTutar: okSatir ? 'eşit' : 'FARK',
+    kontrol: okBeklenen ? 'elle verilen örnekle aynı' : `BEKLENEN ${bek.matrah}/${bek.kdv}/${bek.toplam}`,
     sonuc: gecti ? '✓ EŞİT' : '✖ FARK',
   });
   await pg.close();

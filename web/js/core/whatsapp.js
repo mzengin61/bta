@@ -1,54 +1,64 @@
-/* © Bordo Tasarım Ambalaj - btambalaj.com | btambalajcom-7f3a */
-/* WhatsApp numarası + mesaj kalıbı */
-/* © Bordo Tasarım Ambalaj - btambalaj.com */
-/* İz: btambalajcom-7f3a */
-(function () {
-  'use strict';
+/**
+ * ============================================================================
+ *  js/core/whatsapp.js — Sayfadaki TÜM WhatsApp bağlantılarını tek üreticiden
+ *  doldurur: js/lib/mesaj.js
+ * ============================================================================
+ *  Kural (kullanıcı talimatı):
+ *    • Tüm WhatsApp linkleri AYNI numarayı kullanır → data/iletisim.js
+ *    • Mesaj TEK dosyada üretilir → lib/mesaj.js
+ *    • Elle %20 YAZILMAZ → tüm metin tek encodeURIComponent ile kodlanır
+ *
+ *  HTML'de bağlantılar yalnız `https://wa.me/<numara>` olarak durur
+ *  (JavaScript kapalıysa da çalışır); mesaj burada eklenir.
+ *
+ *  Üç ayrı mesaj:
+ *    a[data-wa]                  → genel mesaj       (genel buton)
+ *    a[data-wa-urun]             → ürün mesajı       (seçili ölçü+renk+adet)
+ *    a[data-wa-siparis]          → sepet mesajı      (sepet.js ayrıca günceller)
+ * ============================================================================
+ */
+import { ILETISIM } from '../data/iletisim.js';
+import { genelMesaj, urunMesaji, whatsappAdresi } from '../lib/mesaj.js';
 
-  /* Numara ve mesaj kalıbı tek yerde. Değer `bilgi-deposu/urun-bilgisi.md` ile doğrulanır. */
-  const NUMARA = '905339609391';
-  const VARSAYILAN = 'Merhaba, ambalaj ürünleriniz hakkında bilgi ve fiyat almak istiyorum.';
+const NUMARA = ILETISIM.whatsapp;
 
-  function sayfaUrunBilgisi() {
-    const kaynak = document.querySelector('main[data-urun], body[data-urun], [data-sayfa-urun]');
-    if (!kaynak) return { urun: '', olcu: '' };
-    return {
-      urun: kaynak.dataset.urun || kaynak.dataset.sayfaUrun || '',
-      olcu: kaynak.dataset.olcu || kaynak.dataset.sayfaOlcu || ''
-    };
+function baglantiKur(a, metin) {
+  if (!NUMARA) {
+    /* Numara yoksa bağlantı pasifleştirilir; sahte hedef gösterilmez. */
+    a.removeAttribute('href');
+    a.setAttribute('aria-disabled', 'true');
+    a.setAttribute('tabindex', '-1');
+    console.warn('[whatsapp] Numara tanımlı değil; bağlantı pasif.');
+    return;
   }
+  a.href = whatsappAdresi(metin, NUMARA);
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+}
 
-  function baglanti(mesaj, urun, olcu) {
-    if (!NUMARA) return null;
-    let metin = mesaj || VARSAYILAN;
-    if (urun) {
-      metin = 'Merhaba, ' + urun + (olcu ? ' (' + olcu + ')' : '') +
-        ' hakkında bilgi ve fiyat almak istiyorum.';
-    }
-    return 'https://wa.me/' + NUMARA + '?text=' + encodeURIComponent(metin);
-  }
+/**
+ * Ürün butonu: seçili ölçü + renk + adet yazılır.
+ * Konfigüratör durumu bu modülde TUTULMAZ; seçim değiştiğinde
+ * yapilandirici.js bu fonksiyonu çağırır.
+ */
+export function urunBaglantisiGuncelle(secim) {
+  const metin = urunMesaji(secim);
+  document.querySelectorAll('a[data-wa-urun]').forEach((a) => baglantiKur(a, metin));
+}
 
-  function baslat() {
-    const sayfa = sayfaUrunBilgisi();
-    const baglantilar = [].slice.call(document.querySelectorAll('a[data-wa]'));
-    baglantilar.forEach(function (a) {
-      const urun = a.dataset.urun || (!a.dataset.waMesaj ? sayfa.urun : '');
-      const olcu = a.dataset.olcu || (!a.dataset.waMesaj ? sayfa.olcu : '');
-      const adres = baglanti(a.dataset.waMesaj, urun, olcu);
-      if (!adres) {
-        a.removeAttribute('href');
-        a.setAttribute('aria-disabled', 'true');
-        a.setAttribute('tabindex', '-1');
-        console.warn('[whatsapp] Numara tanımlı değil; bağlantı pasif.');
-        return;
-      }
-      a.href = adres;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-    });
-  }
+export function whatsappBaglantilariniDoldur() {
+  document.querySelectorAll('a[data-wa]').forEach((a) => baglantiKur(a, genelMesaj()));
+  /* a[data-wa-urun]   → yapilandirici.js (seçim hazır olunca)
+     a[data-wa-siparis]→ sepet.js (sepet içeriğiyle) */
+}
 
-  window.BTAWhatsApp = { baglanti: baglanti, baslat: baslat, NUMARA: NUMARA };
-  if (window.__btaParcalarHazir) baslat();
-  else window.addEventListener('bta:parcalar-hazir', baslat, { once: true });
-})();
+/* Dışa aktarım: eski çağrılar için ince köprü (tek üreticiye yönlendirir). */
+export const baglanti = (mesaj) => whatsappAdresi(mesaj, NUMARA);
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', whatsappBaglantilariniDoldur, { once: true });
+} else {
+  whatsappBaglantilariniDoldur();
+}
+/* Bileşenler DOM'u sonradan basarsa yeniden bağla. */
+document.addEventListener('bta:parcalar-hazir', whatsappBaglantilariniDoldur);

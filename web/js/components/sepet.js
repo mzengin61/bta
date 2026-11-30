@@ -15,7 +15,7 @@ import { ADET } from '../data/fiyatlar.js';
 import { sepetSatirEtiketi } from '../config/sepet.js';
 import { duyur } from '../lib/bildirim.js';
 import { satirHesabi, sepetHesabi, olcudekiRenkler, adetYaz } from '../lib/sepet-hesap.js';
-import { SATIS_MODELI } from '../lib/mesaj.js';
+import { SATIS_MODELI, siparisMesaji } from '../lib/mesaj.js';
 
 /* Geri al bildiriminin ekranda kalma süresi (ms). */
 const GERI_AL_SURESI = 5000;
@@ -94,8 +94,8 @@ export function sepetBileseniOlustur({ sepet, durum, onay, toast, onWhatsapp, on
 
     const tutarBlogu = fiyatli
       ? `<div class="bta-cart-line">
-           <span>${paraBicimle(h.birimFiyat)} × ${adetYaz(h.adet)} <small>KDV dahil</small></span>
-           <strong>${paraBicimle(h.kdvDahil)}</strong>
+           <span>${paraBicimle(h.birimFiyat)} × ${adetYaz(h.adet)} <small>KDV hariç</small></span>
+           <strong>${paraBicimle(h.matrahTL)}</strong>
          </div>`
       : '';
 
@@ -189,9 +189,9 @@ export function sepetBileseniOlustur({ sepet, durum, onay, toast, onWhatsapp, on
     }
 
     if (toplamAdet) toplamAdet.textContent = `${adetYaz(h.adet)} Adet`;
-    if (araToplam) araToplam.textContent = paraBicimle(h.matrah);
-    if (kdvTutari) kdvTutari.textContent = paraBicimle(h.kdv);
-    if (genelToplam) genelToplam.textContent = paraBicimle(h.toplam);
+    if (araToplam) araToplam.textContent = paraBicimle(h.matrahTL);
+    if (kdvTutari) kdvTutari.textContent = paraBicimle(h.kdvTL);
+    if (genelToplam) genelToplam.textContent = paraBicimle(h.toplamTL);
 
     /* Boş sepette: toplamlar ve sipariş butonu YOK, yalnız "Ölçü seç". */
     if (ozetBlogu) ozetBlogu.hidden = !sepetVar;
@@ -213,7 +213,7 @@ export function sepetBileseniOlustur({ sepet, durum, onay, toast, onWhatsapp, on
       if (barRenk) barRenk.textContent = `${adetYaz(h.adet)} Adet`;
       if (barAlt) guvenliYaz(barAlt, fiyatli ? '<span>KDV dahil</span>' : '<span>Teklif listesi</span>');
       if (barEtiket) barEtiket.textContent = 'Toplam (KDV Dahil)';
-      if (barTutar) barTutar.textContent = paraBicimle(h.toplam);
+      if (barTutar) barTutar.textContent = paraBicimle(h.toplamTL);
       if (altIkon) altIkon.textContent = 'shopping_bag';
       if (altMetin) altMetin.textContent = `Sepeti İncele (${h.kalemSayisi})`;
     } else {
@@ -231,15 +231,61 @@ export function sepetBileseniOlustur({ sepet, durum, onay, toast, onWhatsapp, on
     }
 
     if (!ilkCizim) {
-      duyur(`Sepet güncellendi: ${h.kalemSayisi} kalem, ${h.adet} adet, toplam ${paraBicimle(h.toplam)}`);
+      duyur(`Sepet güncellendi: ${h.kalemSayisi} kalem, ${h.adet} adet, toplam ${paraBicimle(h.toplamTL)}`);
     }
     ilkCizim = false;
 
+    /* WhatsApp sepet bağlantısı — tek üretici (lib/mesaj.js).
+       `onWhatsapp()` sepet doluysa sepet mesajını, boşsa aktif kalemi verir. */
     const waHref = onWhatsapp();
     document.querySelectorAll('[data-wa-siparis]').forEach((a) => a?.setAttribute('href', waHref));
+    kopyalaDugmesiniHazirla(sepet.kalemler.length > 0 ? siparisMesaji({ kalemler: sepet.kalemler }) : '');
 
     listeyiCiz();
   }
+
+  /* -------------------------------------------------------------------------
+   *  "Sipariş özetini kopyala"
+   *  WhatsApp metni uzun sepetlerde (≥20 kalem) bazı Android/iOS
+   *  sürümlerinde kesilebiliyor. Bu düğme AYNI metni (aynı üretici:
+   *  siparisMesaji) panoya yazar; kullanıcı WhatsApp'ta yapıştırır.
+   *  Metin kısaltılmaz, sadeleştirilmez — birebir aynı özet.
+   * ----------------------------------------------------------------------- */
+  const kopyalaDugmesi = el('cartCopyOrderBtn');
+  const kopyalaMetni = el('cartCopyOrderBtnText');
+  const kopyalaNotu = el('cartCopyOrderNote');
+  let kopyalanacakMetin = '';
+
+  function kopyalaDugmesiniHazirla(metin) {
+    kopyalanacakMetin = metin;
+    if (kopyalaDugmesi) kopyalaDugmesi.hidden = !metin;
+  }
+
+  kopyalaDugmesi?.addEventListener('click', async () => {
+    if (!kopyalanacakMetin) return;
+    let basarili = false;
+    try {
+      await navigator.clipboard.writeText(kopyalanacakMetin);
+      basarili = true;
+    } catch {
+      /* Pano API izni yoksa (http, eski tarayıcı) sessiz yedek yol. */
+      const alan = document.createElement('textarea');
+      alan.value = kopyalanacakMetin;
+      alan.setAttribute('readonly', '');
+      alan.style.position = 'fixed';
+      alan.style.opacity = '0';
+      document.body.append(alan);
+      alan.select();
+      try { basarili = document.execCommand('copy'); } catch { basarili = false; }
+      alan.remove();
+    }
+    if (kopyalaMetni) kopyalaMetni.textContent = basarili ? 'Kopyalandı' : 'Kopyalanamadı';
+    if (kopyalaNotu) kopyalaNotu.hidden = false;
+    setTimeout(() => {
+      if (kopyalaMetni) kopyalaMetni.textContent = 'Sipariş özetini kopyala';
+      if (kopyalaNotu) kopyalaNotu.hidden = true;
+    }, 4000);
+  });
 
   /* -------------------------------------------------------------------------
    *  Satır eylemleri

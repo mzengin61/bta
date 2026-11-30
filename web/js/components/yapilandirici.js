@@ -7,6 +7,7 @@ import { el } from '../lib/dom.js';
 import { guvenliYaz } from '../lib/guvenli-html.js';
 import { paraBicimle, kdvDahildenAyristir } from '../lib/para.js';
 import { RENKLER, renkBul, standartRenkler } from '../data/renkler.js';
+import { urunBaglantisiGuncelle as whatsappUrunGuncelle } from '../core/whatsapp.js';
 import { ADET } from '../data/fiyatlar.js';
 
 const SECILI_SINIF =
@@ -163,6 +164,9 @@ export function yapilandiriciBileseniOlustur({ durum, sepet, sepetBileseni, toas
     fiyatlariYaz();
     cipleriEslestir();
     sepetBileseni?.guncelle();
+    /* Ürün WhatsApp butonu seçili ölçü + renk + adetle tazelenir
+       (tek üretici: js/core/whatsapp.js → js/lib/mesaj.js). */
+    whatsappUrunGuncelle(durum.deger);
   }
 
   /* ---------------- Sepete ekle ---------------- */

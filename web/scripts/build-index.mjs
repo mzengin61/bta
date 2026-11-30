@@ -212,9 +212,30 @@ const YAYIN_ACIK = process.env.YAYIN_ACIK === '1';
 const DEMO = process.env.DEMO_NOINDEX === '1' || !YAYIN_ACIK; /* geriye dönük uyum */
 const DIZINE_KAPALI = ONIZLEME || DEMO;
 const BASLIK = 'Bordo Tasarım Ambalaj | Kraft Çanta Fiyat Listesi';
+/* Meta/OG açıklaması — fiyat listesiyle uyumlu:
+   • 9 ölçü (data/fiyatlar.js → OLCULER)
+   • 3 renk grubu (Kraft, Beyaz, Renkli)
+   • birim fiyatlar KDV HARİÇ; sepette ara toplam + KDV + genel toplam gösterilir
+   Doğrulanmamış fiyat, stok veya kargo vaadi YAZILMAZ. */
 const ACIKLAMA =
-  "Kraft çanta ve ambalaj fiyat listesi: 7 standart ölçü, 13 renk, 50'lik adım. " +
-  'Ölçü ve adet seçin, KDV dahil fiyatı anında görün; sipariş WhatsApp ile onaylanır.';
+  "Baskısız kraft çanta fiyat listesi: 9 standart ölçü, 3 renk grubu, 50'lik adım. " +
+  'Birim fiyatlar KDV hariçtir; sepette KDV dahil toplamı görün. Sipariş WhatsApp ile onaylanır.';
+
+/* ── Paylaşım/önizleme etiketleri (EK GÖREV 2)
+   Kural: her etiket BİR KEZ. Kaynak HTML'de eski bir og/twitter etiketi
+   varsa önce temizlenir (çiftleme olmaz), sonra tek set yazılır.
+   • og:title kısa, marka tekrarı yok → "Baskısız Kraft Çanta Ölçüleri"
+   • og:description ~80 karakter, doğrulanmamış fiyat/stok/kargo vaadi yok
+   • og:image 1200×630, gerçek ürün fotoğrafı + başlık; adı v2 (eski önbellek
+     kırılsın diye dosya adı DEĞİŞTİ) */
+const OG_BASLIK = 'Baskısız Kraft Çanta Ölçüleri';
+const OG_ACIKLAMA =
+  "9 standart ölçü, 3 renk grubu. Birim fiyatlar KDV hariç; sepette KDV dahil toplam görünür.";
+const OG_GORSEL = 'og-kraft-canta-v2.jpg';
+
+/* Kaynakta kalmış olabilecek eski paylaşım etiketlerini ayıkla. */
+ham = ham.replace(/<meta\s+(?:property|name)="(?:og:[a-z:_]+|twitter:[a-z:_]+)"[^>]*>\s*/gi, '');
+ham = ham.replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '');
 
 const metaBlok = [
   `<meta name="description" content="${ACIKLAMA}"/>`,
@@ -222,22 +243,34 @@ const metaBlok = [
   `<meta name="robots" content="${DIZINE_KAPALI ? 'noindex,nofollow,noarchive' : 'index,follow'}"/>`,
   `<meta name="theme-color" content="#7A1526" media="(prefers-color-scheme: light)"/>`,
   `<meta name="theme-color" content="#2B1A1E" media="(prefers-color-scheme: dark)"/>`,
+  /* Open Graph */
   `<meta property="og:type" content="website"/>`,
   `<meta property="og:locale" content="tr_TR"/>`,
   `<meta property="og:site_name" content="Bordo Tasarım Ambalaj"/>`,
-  `<meta property="og:title" content="${BASLIK}"/>`,
-  `<meta property="og:description" content="${ACIKLAMA}"/>`,
+  `<meta property="og:title" content="${OG_BASLIK}"/>`,
+  `<meta property="og:description" content="${OG_ACIKLAMA}"/>`,
   `<meta property="og:url" content="${TAM_ADRES}"/>`,
-  `<meta property="og:image" content="${PROD_KOK}/og-kraft-canta.jpg"/>`,
-  `<meta property="og:image:alt" content="Kraft çanta fiyat listesi — Bordo Tasarım Ambalaj"/>`,
+  `<meta property="og:image" content="${PROD_KOK}/${OG_GORSEL}"/>`,
+  `<meta property="og:image:secure_url" content="${PROD_KOK}/${OG_GORSEL}"/>`,
+  `<meta property="og:image:type" content="image/jpeg"/>`,
   '<meta property="og:image:width" content="1200"/>',
   '<meta property="og:image:height" content="630"/>',
+  '<meta property="og:image:alt" content="Kraft çanta fiyat listesi — Bordo Tasarım Ambalaj"/>',
+  /* X / Twitter */
   '<meta name="twitter:card" content="summary_large_image"/>',
+  `<meta name="twitter:title" content="${OG_BASLIK}"/>`,
+  `<meta name="twitter:description" content="${OG_ACIKLAMA}"/>`,
+  `<meta name="twitter:image" content="${PROD_KOK}/${OG_GORSEL}"/>`,
+  '<meta name="twitter:image:alt" content="Kraft çanta fiyat listesi — Bordo Tasarım Ambalaj"/>',
+  /* Simgeler: veri URI'si yerine dosya (Safari/GitHub önizleyicileri dosya ister) */
+  '<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"/>',
+  '<link rel="apple-touch-icon" href="apple-touch-icon-180.png" sizes="180x180"/>',
 ].join('');
 
-if (!ham.includes('name="description"')) {
+if (!ham.includes('property="og:image"')) {
   ham = ham.replace('</title>', '</title>' + metaBlok);
 }
+
 
 // (j) Yapısal veri: FAQ + LocalBusiness, sayfadaki GERÇEK içerikten.
 //     ⛔ YAPISAL VERİ BLOĞU KALDIRILDI (bilinçli karar).

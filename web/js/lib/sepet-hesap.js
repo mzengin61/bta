@@ -7,13 +7,15 @@
  *  çağırır; böylece "ekranda 800,00 ₺, mesajda 960,00 ₺" tipi çelişki
  *  yapısal olarak imkânsız hâle gelir.
  *
- *  Bağımlılık yönü: bu dosya yalnız para.js + fiyatlar.js + renkler.js'e bağlı.
- *  Bileşenler (components/*) buradan okur; ters yön yok.
+ *  BİRİM: Birim fiyatlar fiyat listesinde KURUŞ olarak durur (3,90 ₺ → 390).
+ *  Sepet kalemi fiyatı TL cinsinden taşınır (`birimFiyat`) ve kuruş karşılığı
+ *  (`birimKurus`) da kalemde bulunur; hesap kuruşla yapılır.
+ *
+ *  KDV: fiyatlar KDV HARİÇ. Ara toplam = birim × adet, KDV = %20.
  * ============================================================================
  */
-import { satirTutari, kdvDahildenAyristir, paraBicimle, sayiBicimle } from './para.js';
-import { ADET, olcuBulBoyut } from '../data/fiyatlar.js';
-import { renkVaryanti } from '../data/renkler.js';
+import { kdvAyristirKurus, satirTutariKurus, paraBicimle, kurusBicimle, sayiBicimle } from './para.js';
+import { ADET, olcuBulBoyut, rengeGoreBirimFiyatKurus } from '../data/fiyatlar.js';
 
 /* ---------------------------------------------------------------------------
  *  1. ADET NORMALİZASYONU
@@ -23,13 +25,7 @@ import { renkVaryanti } from '../data/renkler.js';
  * Adedi geçerli aralığa oturtur VE ne yaptığını söyler.
  * "Sessizce düzeltme" yasak: `duzeltildi` true ise çağıran kısa uyarı gösterir.
  *
- * Kurallar (sırayla):
- *   • Sayı değil / NaN / ≤ 0      → alt sınır
- *   • Alt sınırın altında         → alt sınır
- *   • `adim`ın katı değil         → en yakın ÜST kat (müşteri lehine azalmaz)
- *   • Üst sınır varsa üstü        → üst sınır
- *
- * @param {unknown} ham        kullanıcı girdisi (string gelebilir)
+ * @param {unknown} ham
  * @param {{altSinir?:number, adim?:number, ustSinir?:number}} [kural]
  * @returns {{adet:number, duzeltildi:boolean, sebep:'yok'|'sayi-degil'|'alt-sinir'|'adim'|'ust-sinir'}}
  */
@@ -43,12 +39,7 @@ export function adediNormalizeEt(ham, kural = {}) {
   if (!Number.isFinite(sayi)) {
     return { adet: altSinir, duzeltildi: true, sebep: 'sayi-degil' };
   }
-  if (sayi <= 0) {
-    /* Boş/0/negatif giriş "sayı değil" değil, "sıfır adet" hatasıdır:
-       kullanıcıya doğru sebep söylensin. */
-    return { adet: altSinir, duzeltildi: true, sebep: 'alt-sinir' };
-  }
-  if (sayi < altSinir) {
+  if (sayi <= 0 || sayi < altSinir) {
     return { adet: altSinir, duzeltildi: true, sebep: 'alt-sinir' };
   }
   /* Adım katına YUKARI yuvarla: 120 → 150. Aşağı yuvarlamak minimum
@@ -65,7 +56,7 @@ export function adediNormalizeEt(ham, kural = {}) {
   return { adet: sayi, duzeltildi: false, sebep: 'yok' };
 }
 
-/** Bir sonraki geçerli adım (artır) — alt sınırın altına inmez. */
+/** Bir sonraki geçerli adım (artır). */
 export function adetArtir(adet, kural = {}) {
   const adim = kural.adim ?? ADET.sepetAdimi;
   const altSinir = kural.altSinir ?? ADET.altSinir;
@@ -85,15 +76,33 @@ export function adetAzalt(adet, kural = {}) {
  * ------------------------------------------------------------------------- */
 
 /**
- * Tek sepet satırının tutarları. Kuruş yuvarlaması SADECE burada (satirTutari).
- * @param {{birimFiyat:number, adet:number}} kalem
+ * Tek sepet satırının tutarları — HEPSİ KURUŞ + TL karşılıkları.
+ * @param {{birimKurus?:number, birimFiyat?:number, adet:number}} kalem
  */
 export function satirHesabi(kalem) {
   const adet = Number(kalem?.adet) || 0;
-  const birim = Number(kalem?.birimFiyat) || 0;
-  const kdvDahil = satirTutari(birim, adet);
-  const { net, kdv, toplam } = kdvDahildenAyristir(kdvDahil);
-  return { adet, birimFiyat: birim, kdvDahil, matrah: net, kdv, toplam };
+  /* Kalem kuruş taşıyorsa onu kullan; eski kayıtlarda yalnız TL olabilir. */
+  const birimKurus =
+    typeof kalem?.birimKurus === 'number'
+      ? Math.round(kalem.birimKurus)
+      : Math.round((Number(kalem?.birimFiyat) || 0) * 100);
+
+  const matrah = satirTutariKurus(birimKurus, adet);
+  const { kdv, toplam } = kdvAyristirKurus(matrah);
+
+  return {
+    adet,
+    birimKurus,
+    birimFiyat: birimKurus / 100,
+    matrah,          // kuruş — KDV hariç (= ara toplam)
+    kdv,             // kuruş
+    toplam,          // kuruş — KDV dahil
+    matrahTL: matrah / 100,
+    kdvTL: kdv / 100,
+    toplamTL: toplam / 100,
+    /* Eski adlarla uyum (bazı bileşenler `kdvDahil` okuyor) */
+    kdvDahil: toplam / 100,
+  };
 }
 
 /* ---------------------------------------------------------------------------
@@ -101,18 +110,30 @@ export function satirHesabi(kalem) {
  * ------------------------------------------------------------------------- */
 
 /**
- * @param {{birimFiyat:number, adet:number}[]} kalemler
- * @returns {{kalemSayisi:number, adet:number, kdvDahil:number,
- *            matrah:number, kdv:number, toplam:number}}
+ * @param {Array<object>} kalemler
+ * @returns {{kalemSayisi:number, adet:number, matrah:number, kdv:number,
+ *            toplam:number, matrahTL:number, kdvTL:number, toplamTL:number,
+ *            kdvDahil:number}}
  */
 export function sepetHesabi(kalemler) {
   const liste = Array.isArray(kalemler) ? kalemler : [];
   const adet = liste.reduce((t, k) => t + (Number(k.adet) || 0), 0);
   /* Satır tutarları önce kuruşa yuvarlanır, SONRA toplanır: ekranda görünen
      satırların toplamı ile genel toplam her zaman kuruşu kuruşuna tutar. */
-  const kdvDahil = liste.reduce((t, k) => t + satirTutari(k.birimFiyat, k.adet), 0);
-  const { net, kdv, toplam } = kdvDahildenAyristir(kdvDahil);
-  return { kalemSayisi: liste.length, adet, kdvDahil, matrah: net, kdv, toplam };
+  const matrah = liste.reduce((t, k) => t + satirHesabi(k).matrah, 0);
+  const { kdv, toplam } = kdvAyristirKurus(matrah);
+
+  return {
+    kalemSayisi: liste.length,
+    adet,
+    matrah,
+    kdv,
+    toplam,
+    matrahTL: matrah / 100,
+    kdvTL: kdv / 100,
+    toplamTL: toplam / 100,
+    kdvDahil: toplam / 100,
+  };
 }
 
 /* ---------------------------------------------------------------------------
@@ -120,26 +141,27 @@ export function sepetHesabi(kalemler) {
  * ------------------------------------------------------------------------- */
 
 /**
- * Ölçü + renk için güncel birim fiyatı fiyat matrisinden okur.
- * localStorage'da fiyat SAKLANMAZ; sayfa açılışında bu fonksiyon çalışır.
+ * Ölçü + renk için güncel birim fiyatı fiyat listesinden okur (KURUŞ).
  *
  * @param {number} l @param {number} w @param {number} h @param {string} renkId
- * @returns {{gecerli:boolean, birimFiyat:number, sebep:string, renkDestekli:boolean}}
+ * @returns {{gecerli:boolean, birimKurus:number, birimFiyat:number, sebep:string, renkDestekli:boolean}}
  */
 export function guncelBirimFiyat(l, w, h, renkId) {
   const olcu = olcuBulBoyut(l, w, h);
   if (!olcu) {
-    return { gecerli: false, birimFiyat: 0, sebep: 'olcu-yok', renkDestekli: false };
+    return { gecerli: false, birimKurus: 0, birimFiyat: 0, sebep: 'olcu-yok', renkDestekli: false };
   }
-  const anahtar = renkVaryanti(renkId);
-  const fiyat = olcu.fiyatlar[anahtar];
-  if (typeof fiyat !== 'number') {
-    return { gecerli: false, birimFiyat: 0, sebep: 'renk-yok', renkDestekli: false };
+  const kurus = rengeGoreBirimFiyatKurus(olcu, renkId);
+  if (typeof kurus !== 'number') {
+    return { gecerli: false, birimKurus: 0, birimFiyat: 0, sebep: 'renk-yok', renkDestekli: false };
   }
-  return { gecerli: true, birimFiyat: fiyat, sebep: 'tamam', renkDestekli: true };
+  return { gecerli: true, birimKurus: kurus, birimFiyat: kurus / 100, sebep: 'tamam', renkDestekli: true };
 }
 
-/** O ölçüde üretilen renkler — "Rengi değiştir" listesi bundan beslenir. */
+/**
+ * O ölçüde üretilen renk grupları — "Rengi değiştir" listesi bundan beslenir.
+ * @returns {Array<'kraft'|'beyaz'|'renkli'>}
+ */
 export function olcudekiRenkler(l, w, h) {
   const olcu = olcuBulBoyut(l, w, h);
   if (!olcu) return [];
@@ -152,8 +174,10 @@ export function olcudekiRenkler(l, w, h) {
  *  5. BİÇİMLEME YARDIMCILARI — tüm arayüz aynı biçimi kullanır
  * ------------------------------------------------------------------------- */
 
-/** "1.914,00 ₺" (tr-TR, kuruş tek yerde yuvarlanmış) */
-export const tutarYaz = (n) => paraBicimle(n);
+/** kuruş girdi → biçimli tutar (örn. 4 haneli kuruş → "x,xx ₺") */
+export const tutarYaz = (kurus) => kurusBicimle(kurus);
+/** TL girdi → biçimli tutar (iki ondalık, tr-TR) */
+export const tutarTLYaz = (tl) => paraBicimle(tl);
 /** "1.250" */
 export const adetYaz = (n) => sayiBicimle(n);
 

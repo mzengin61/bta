@@ -11,15 +11,19 @@ export const ILETISIM = Object.freeze({
   site: 'https://www.btambalaj.com',
 });
 
-/** WhatsApp'a giden varsayılan mesaj. */
-export const WHATSAPP_VARSAYILAN_MESAJ =
-  'Merhaba, ambalaj ürünleriniz hakkında bilgi ve fiyat almak istiyorum.';
-
 /**
- * WhatsApp bağlantısı üretir.
- * @param {string} [metin]  boşsa varsayılan mesaj
+ * NOT: WhatsApp LİNKİ BURADA ÜRETİLMEZ.
+ * Tek üretici: js/lib/mesaj.js (whatsappAdresi + genelMesaj / urunMesaji /
+ * siparisMesaji). Böylece sayfadaki tüm wa.me bağlantıları aynı numarayı ve
+ * aynı kodlama kuralını (tek encodeURIComponent) kullanır.
+ *
+ * Kalan referanslar için ince bir köprü:
+ * @param {string} [metin]  boşsa genel mesaj
  */
 export function whatsappBaglantisi(metin) {
-  const govde = metin && metin.trim() ? metin : WHATSAPP_VARSAYILAN_MESAJ;
+  const govde =
+    metin && metin.trim()
+      ? metin
+      : `**BORDO TASARIM AMBALAJ**\n\nÜrünleriniz hakkında bilgi ve fiyat almak istiyorum.`;
   return `https://wa.me/${ILETISIM.whatsapp}?text=${encodeURIComponent(govde)}`;
 }

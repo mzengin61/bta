@@ -1,26 +1,28 @@
 /**
  * ============================================================================
- *  js/data/fiyatlar.js  —  TEK FİYAT KAYNAĞI
- *  © Bordo Tasarım Ambalaj - btambalaj.com
+ *  js/data/fiyatlar.js  —  TEK FİYAT KAYNAĞI (kuruş cinsinden)
  * ============================================================================
  *
- *  Fiyat değiştirmek için SADECE bu dosyayı düzenle.
- *  HTML, CSS ve diğer JS dosyalarında fiyat yazılmaz; her şey buradan okunur.
+ *  KURAL: Fiyat SADECE burada yazılır. Kart, sipariş paneli, teknik önizleme,
+ *  sepet ve WhatsApp mesajı bu dosyadan okur. HTML'de sabit fiyat YOKTUR
+ *  (kartlar açılışta bu dosyadan senkronize edilir: config/katalog-fiyat.js).
  *
- *  Kurallar:
- *   • Birim fiyatlar KDV HARİÇ, Türk Lirası (₺) ve ADET başınadır.
- *   • `null`  → o ölçüde o varyant üretilmiyor (arayüzde "yok" görünür).
- *   • Katalog ekranındaki fiyat kutuları bu dosyadan SENKRONİZE edilir
- *     (js/config/katalog-fiyat.js → katalogFiyatlariniSenkronla()).
- *   • Fiyatı 3,90 → 4,25 yapmak için tek yapılacak: `kraft: 4.25`.
- *   • Yeni ölçü eklemek: listeye yeni nesne; arayüzdeki kart da bu veriden üretilir
- *     (kart yoksa js/config/katalog-fiyat.js kartı otomatik oluşturur).
+ *  Birim: **kuruş** (integer). 3,90 ₺ → 390. Kayan nokta hatası olmaz;
+ *  toplamlar `para.js` içindeki `satirTutari()` ile kuruş üzerinden hesaplanır.
  *
- *  Değişiklikten sonra çalıştır:  node scripts/check-web.mjs
+ *  Fiyatlar: TL, ADET başına, **KDV HARİÇ**. KDV %20.
+ *    Ara toplam = birim × adet
+ *    KDV        = ara toplam × 0,20
+ *    Genel      = ara toplam + KDV
+ *
+ *  Ölçü sırası: en (l) × körük (w) × boy (h), cm.
+ *  `null` → o renk grubu bu ölçüde ÜRETİLMİYOR (arayüzde "yok" görünür).
+ *
+ *  Değişiklikten sonra:  node scripts/check-web.mjs
  * ============================================================================
  */
 
-/** KDV oranı (0.20 = %20). Ara toplam, KDV ve genel toplam bu orana göre hesaplanır. */
+/** KDV oranı (0.20 = %20). */
 export const KDV_ORANI = 0.2;
 
 /** Para simgesi ve yerel ayar (Intl biçimlendirmesi için). */
@@ -28,7 +30,7 @@ export const PARA_SIMGESI = '₺';
 export const YEREL_AYAR = 'tr-TR';
 
 /**
- * Varyant tanımları — pill sırası ve etiketleri.
+ * Varyant (renk grubu) tanımları — sıra ve etiketler.
  * `anahtar`, her ölçünün `fiyatlar` nesnesindeki alan adıyla eşleşir.
  */
 export const VARYANTLAR = Object.freeze([
@@ -38,20 +40,23 @@ export const VARYANTLAR = Object.freeze([
 ]);
 
 /**
- * ÖLÇÜ KATALOĞU
- * id        : benzersiz kimlik (data-* ve sepet kaydı için)
- * l/w/h     : cm cinsinden en × derinlik (körük) × boy
- * tumRenkler: true → 13 rengin tamamı üretilir; false → yalnız Kraft + Beyaz
- * fiyatlar  : { kraft, beyaz, renkli } — KDV hariç birim fiyat (₺/adet)
+ * ÖLÇÜ KATALOĞU — 9 ölçü, tablodaki sırayla.
+ *
+ * id        : benzersiz kimlik (data-* ve sepet kaydı)
+ * l / w / h : en × körük × boy (cm)
+ * tumRenkler: true → 11 özel renk de üretilir (Renkli grubu var)
+ * fiyatlar  : kuruş cinsinden birim fiyat (KDV hariç) | null
  */
 export const OLCULER = Object.freeze([
-  { id: '18x8x24', l: 18, w: 8, h: 24, tumRenkler: true, fiyatlar: { kraft: 3.9, beyaz: 4.2, renkli: 4.7 } },
-  { id: '25x12x31', l: 25, w: 12, h: 31, tumRenkler: true, fiyatlar: { kraft: 4.5, beyaz: 5.1, renkli: 5.8 } },
-  { id: '28x15x30', l: 28, w: 15, h: 30, tumRenkler: false, fiyatlar: { kraft: 4.9, beyaz: 5.5, renkli: null } },
-  { id: '31x12x41', l: 31, w: 12, h: 41, tumRenkler: true, fiyatlar: { kraft: 5.0, beyaz: 6.1, renkli: 7.1 } },
-  { id: '40x12x40', l: 40, w: 12, h: 40, tumRenkler: false, fiyatlar: { kraft: 6.3, beyaz: 7.0, renkli: null } },
-  { id: '32x20x32', l: 32, w: 20, h: 32, tumRenkler: false, fiyatlar: { kraft: 5.6, beyaz: 6.6, renkli: null } },
-  { id: '45x15x50', l: 45, w: 15, h: 50, tumRenkler: false, fiyatlar: { kraft: 8.0, beyaz: 9.0, renkli: null } },
+  { id: '18x8x24', l: 18, w: 8, h: 24, tumRenkler: true, fiyatlar: { kraft: 390, beyaz: 420, renkli: 470 } },
+  { id: '25x12x31', l: 25, w: 12, h: 31, tumRenkler: true, fiyatlar: { kraft: 450, beyaz: 510, renkli: 580 } },
+  { id: '28x15x30', l: 28, w: 15, h: 30, tumRenkler: false, fiyatlar: { kraft: 490, beyaz: 550, renkli: null } },
+  { id: '31x12x41', l: 31, w: 12, h: 41, tumRenkler: true, fiyatlar: { kraft: 500, beyaz: 610, renkli: 710 } },
+  { id: '32x20x32', l: 32, w: 20, h: 32, tumRenkler: false, fiyatlar: { kraft: 560, beyaz: 660, renkli: null } },
+  { id: '40x12x40', l: 40, w: 12, h: 40, tumRenkler: false, fiyatlar: { kraft: 630, beyaz: 700, renkli: null } },
+  { id: '45x15x35', l: 45, w: 15, h: 35, tumRenkler: false, fiyatlar: { kraft: 760, beyaz: 800, renkli: null } },
+  { id: '45x15x40', l: 45, w: 15, h: 40, tumRenkler: false, fiyatlar: { kraft: 700, beyaz: 800, renkli: null } },
+  { id: '45x15x50', l: 45, w: 15, h: 50, tumRenkler: false, fiyatlar: { kraft: 800, beyaz: 900, renkli: null } },
 ]);
 
 /** Toptan adet kuralları — adım ve alt sınır tek yerde. */
@@ -63,50 +68,75 @@ export const ADET = Object.freeze({
   sepetAdimi: 50,
 });
 
+/* ---------------------------------------------------------------------------
+ *  Yardımcılar
+ * ------------------------------------------------------------------------- */
+
 /**
- * Ölçüyü id ile bul.
- * @param {string} id  örn. '18x8x24'
- * @returns {(typeof OLCULER)[number] | null}
+ * Kuruş → TL (gösterim/anlaşılırlık için). Hesaplarda kuruş kullanılır.
+ * @param {number} kurus
+ * @returns {number}
  */
+export function kurustanTL(kurus) {
+  return Math.round(kurus) / 100;
+}
+
+/** Ölçüyü id ile bul. */
 export function olcuBul(id) {
   return OLCULER.find((o) => o.id === id) ?? null;
 }
 
-/**
- * Ölçüyü boyutlarına göre bul (sepet kaydı ve URL uyumu için).
- * @param {number} l
- * @param {number} w
- * @param {number} h
- */
+/** Ölçüyü boyutlarına göre bul (sepet kaydı ve kalıcı veri uyumu için). */
 export function olcuBulBoyut(l, w, h) {
   return OLCULER.find((o) => o.l === l && o.w === w && o.h === h) ?? null;
 }
 
 /**
- * Bir ölçüde varyantın birim fiyatı.
+ * Bir ölçüde varyantın birim fiyatı — KURUŞ.
  * @param {object} olcu
  * @param {'kraft'|'beyaz'|'renkli'} varyant
  * @returns {number|null} null → üretilmiyor
  */
-export function birimFiyat(olcu, varyant) {
+export function birimFiyatKurus(olcu, varyant) {
   if (!olcu) return null;
   const fiyat = olcu.fiyatlar[varyant];
   return typeof fiyat === 'number' ? fiyat : null;
 }
 
-/** Renk seçimine göre birim fiyat (renkli renkler aynı fiyatı paylaşır). */
+/**
+ * Bir ölçüde varyantın birim fiyatı — TL ondalık.
+ * Yalnız gösterim/eski imza uyumu için; hesap kuruşla yapılır.
+ */
+export function birimFiyat(olcu, varyant) {
+  const k = birimFiyatKurus(olcu, varyant);
+  return k === null ? null : kurustanTL(k);
+}
+
+/** Renk seçimine göre birim fiyat (renkli grubundaki tüm renkler aynı fiyat). */
 export function rengeGoreBirimFiyat(olcu, renkId) {
   if (renkId === 'kraft') return birimFiyat(olcu, 'kraft');
   if (renkId === 'beyaz') return birimFiyat(olcu, 'beyaz');
   return birimFiyat(olcu, 'renkli');
 }
 
+/** Renk seçimine göre birim fiyat — KURUŞ. */
+export function rengeGoreBirimFiyatKurus(olcu, renkId) {
+  if (renkId === 'kraft') return birimFiyatKurus(olcu, 'kraft');
+  if (renkId === 'beyaz') return birimFiyatKurus(olcu, 'beyaz');
+  return birimFiyatKurus(olcu, 'renkli');
+}
+
 /** Bir ölçüde satılabilir varyant anahtarları. */
 export function satilabilirVaryantlar(olcu) {
-  return VARYANTLAR.filter((v) => typeof olcu.fiyatlar[v.anahtar] === 'number').map((v) => v.anahtar);
+  return VARYANTLAR.filter((v) => typeof olcu.fiyatlar[v.anahtar] === 'number').map(
+    (v) => v.anahtar,
+  );
 }
 
 /** "18 × 8 × 24 cm" biçimi. */
 export function olcuEtiketi(olcu) {
   return `${olcu.l} × ${olcu.w} × ${olcu.h} cm`;
 }
+
+/** Toplam ölçü sayısı (meta/OG metinlerinde "9 standart ölçü" için). */
+export const OLCU_SAYISI = OLCULER.length;
