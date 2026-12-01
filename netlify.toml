@@ -8,7 +8,7 @@
 
 [build]
   base    = "/"
-  command = "node web/scripts/build-index.mjs && node web/scripts/check-web.mjs && node web/scripts/yayin-paketi.mjs"
+  command = "node web/scripts/build-index.mjs && node web/scripts/check-web.mjs && node web/scripts/yayin-paketi.mjs && node web/scripts/surum-damgasi.mjs"
   publish = "dist"
 
 # ---------------------------------------------------------------------------
@@ -59,17 +59,22 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# CSS/JS: içerik değişince değil, ad değişince tazelenir → uzun önbellek.
-# (Dosya adlarında hash yok; bu yüzden 1 gün + stale-while-revalidate.)
-[[headers]]
-  for = "/css/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+  # CSS/JS: HTML her zaman taze, ama HTML'in çağırdığı CSS/JS adları sabit
+  # (/js/data/fiyatlar.js). Dosya adı değişmediği için uzun önbellek "yeni HTML
+  # + eski modül" karışımı üretiyordu. KURAL: max-age=0 + must-revalidate.
+  # `stale-while-revalidate` KULLANILMAZ: max-age=0 olsa bile eski dosyayı
+  # servis edip arkada sessizce yeniler (30.11.2026 A/B ölçümü, ONBELLEK-RAPORU §2b).
+  # Sürüm kırma ?v= ile yapılır (build-index.mjs damgası) — o zaman bu kural
+  # yalnız güvenlik ağıdır, performans kaybı yoktur (304 + ETag).
+  [[headers]]
+    for = "/css/*"
+    [headers.values]
+      Cache-Control = "public, max-age=0, must-revalidate"
 
-[[headers]]
-  for = "/js/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+  [[headers]]
+    for = "/js/*"
+    [headers.values]
+      Cache-Control = "public, max-age=0, must-revalidate"
 
 # Paylaşım görseli: nadiren değişir. Ad v2 (platform önbelleği kırılsın diye).
 [[headers]]
