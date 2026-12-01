@@ -160,14 +160,13 @@
       '<g transform="translate(36 36) scale(2)"><use href="#i-' + (ad === 'doc' ? 'doc' : ad) + '" fill="url(#bta-gg)"></use></g></svg>';
   }
 
-  /* Her yasal metnin kendi tam sayfası — footer panelinin altındaki bağlantı buraya gider. */
-  const BTA_LEGAL_SAYFA = [
-    'https://www.btambalaj.com/gizlilik.html',
-    'https://www.btambalaj.com/mesafeli-satis.html',
-    'https://www.btambalaj.com/iptal-iade.html',
-    'https://www.btambalaj.com/kvkk.html',
-    'https://www.btambalaj.com/cerez-politikasi.html'
-  ];
+    /* YASAL "TAM SAYFA" BAĞLANTISI KALDIRILDI (01.12.2026)
+       Neden: 5 metnin tam sayfası `www.btambalaj.com/*.html` adreslerini
+       gösteriyordu. Bu adresler bu projede YOK (tek HTML: index.html +
+       404.html) ve kapsam kuralı gereği başka alan adına bağlanılmıyor.
+       Sonuç: mobilde 5 ölü bağlantı.
+       Metinlerin TAMAMI zaten `BTA_LEGAL` içinde gömülü ve pencere içinde
+       okunuyor; ayrı sayfaya ihtiyaç yok. Hukuki metinlere dokunulmadı. */
 
   function yasalAc(n, tetikleyen) {
     const oge = BTA_LEGAL[n];
@@ -187,12 +186,9 @@
     kutu.innerHTML = '<header class="lg-h">' + BTA_ORNAMENT + amblem(oge[0]) +
       '<div class="lg-t"><span class="lg-e">Yasal bilgilendirme</span><h2 id="bta-legal-title">' + oge[2] +
       '</h2><small>Bordo Tasarım Ambalaj</small></div></header>' +
-      '<div class="lg-b">' + bolumler +
-      '<a class="lg-tam" href="' + (BTA_LEGAL_SAYFA[n] || '/') + '">' +
-      '<span><b>Tam metni ayrı sayfada oku</b><small>' + oge[2] + ' — Bordo Tasarım Ambalaj</small></span>' +
-      ikon('right') + '</a>' +
-      '<div class="lg-f">' + ikon('timer') +
-      'Son güncelleme: Kasım 2026</div></div>' +
+        '<div class="lg-b">' + bolumler +
+        '<div class="lg-f">' + ikon('timer') +
+        'Son güncelleme: Kasım 2026</div></div>' +
       '<button class="btn" type="button" id="bta-legal-close">Kapat</button>';
     dlg.className = 'lg';
     dlg.setAttribute('aria-label', oge[2]);

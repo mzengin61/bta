@@ -4,12 +4,18 @@
 #  Kullanım: cd web && bash tests/tumu.sh
 # ============================================================================
 set -u
-export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/tmp/pw/browsers}"
+# Tarayıcı tabanlı testler için playwright + eksik sistem kütüphaneleri.
+# Node paketi: /home/user/tarayici (kalıcı). Kütüphaneler oturum içinde /tmp/libs.
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/home/user/.cache/ms-playwright}"
+if [ -d /tmp/libs/kok/usr/lib/x86_64-linux-gnu ]; then
+  export LD_LIBRARY_PATH="/tmp/libs/kok/usr/lib/x86_64-linux-gnu:/tmp/libs/kok/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
 cd "$(dirname "$0")/.." || exit 1
 
 echo "═══ 0) Üretim ═══"
 node scripts/build-index.mjs >/dev/null || { echo "✖ build-index"; exit 1; }
 node scripts/yayin-paketi.mjs >/dev/null || { echo "✖ yayin-paketi"; exit 1; }
+node scripts/surum-damgasi.mjs >/dev/null || { echo "✖ surum-damgasi"; exit 1; }
 echo "  dist/ hazır"
 
 toplam=0; dusen=0
@@ -38,7 +44,8 @@ kos "7) WhatsApp biçimi"                    node tests/whatsapp-bicim.mjs
 kos "8) Referans parite"                    node tests/parite.mjs
 kos "9) Erişilebilirlik denetimi"           node scripts/audit.mjs
 kos "10) Statik kontrol"                    node scripts/check-web.mjs
-kos "11) Guide kapsamı"                     node scripts/guide-kapsam.mjs
+kos "11) WhatsApp numara tutarlılığı"         node tests/whatsapp-numara.mjs
+kos "12) Guide kapsamı"                     node scripts/guide-kapsam.mjs
 
 echo
 echo "════════════════════════════════════"

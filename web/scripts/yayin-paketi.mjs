@@ -41,6 +41,10 @@ const dosyalar = [
   /* Simgeler: dosya olarak servis edilir (veri URI'si Safari'de güvenilmez) */
   'favicon-32.png',
   'apple-touch-icon-180.png',
+  /* Logo: önceden 3 ayrı yerde base64 gömülüydü (3×17.880 B = 53.640 B).
+     Artık tek dosya. Kaynak (web/_referans) `<img src="logo-bordo.webp">`
+     diyor; derleme base64'ü GERİ GETİREMEZ (kaynakta kalmadı). */
+  'logo-bordo.webp',
 ];
 for (const d of dosyalar) {
   if (!(await varMi(join(WEB, d)))) {
@@ -80,18 +84,75 @@ Sitemap: ${alan}/sitemap.xml
 await writeFile(join(DIST, 'robots.txt'), robots, 'utf8');
 
 /* ---- 2b. _headers ----------------------------------------------------- */
-/* Demo/test yayınında indeksleme kapanışı SUNUCU TARAFINDA da yapılır.
-   Yalnızca <meta name="robots"> yeterli değil: HTML dışı her yanıt
-   (görsel, PDF, JSON) ve meta etiketini yok sayan bot için başlık gerekir.
-   Asıl yayında (DEMO=0) bu dosya hiç yazılmaz. */
-if (DEMO) {
-  const headers = `# Demo/test yayını — üretilen dosya, elle düzenlemeyin.
-# Kaynak: web/scripts/yayin-paketi.mjs (DEMO_NOINDEX=1)
+/* NEDEN BURADA: `netlify.toml` depo kökünde durur, `dist/` içinde DEĞİLDİR.
+   Elle zip yüklemede yalnız yayın klasöründeki dosyalar gider → netlify.toml
+   hiç okunmaz (Netlify belgesi: netlify.toml "root of your site repository"de
+   olmalı; `_headers` ise "publish directory"de aranır).
+   Bu yüzden başlıklar BURADA üretilir: hem zip hem git yoluyla aynı kurallar
+   geçerli olur. TEK KAYNAK burasıdır — elle `dist/_headers` düzenlenmez.
+
+   BAŞLIK TÜRLERİ
+   --------------
+   • Güvenlik başlıkları (CSP/HSTS/…) yalnız DEMO modunda yazılır: canlıda
+     eskiden beri site ayarlarından geliyor; iki yerde birden tanımlanırsa
+     hangisinin kazandığı belirsiz kalır (30.11.2026 bulgusu: canlı HSTS
+     31536000, toml 63072000).
+   • Önbellek başlıkları HER ZAMAN yazılır — asıl düzeltme bunlar (§önbellek).
+   • X-Robots-Tag gizlilik varsayılanıdır, her zaman yazılır. */
+const ONBELLEK_KURULARI = `# CSS/JS: adları sabit olduğu için max-age=0 + must-revalidate.
+# stale-while-revalidate KULLANILMAZ (max-age=0 olsa bile eski dosyayı sunar).
+# Sürüm kırma build aşamasında ?v=<damga> ile yapılır (surum-damgasi.mjs).
+/css/*
+  Cache-Control: public, max-age=0, must-revalidate
+/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# HTML: her zaman taze
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+/404.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Görseller: adları sürümlü (v2 / -180), içerik değişince ad değişir
+/og-kraft-canta-v2.jpg
+  Cache-Control: public, max-age=604800
+/favicon-32.png
+  Cache-Control: public, max-age=604800
+/apple-touch-icon-180.png
+  Cache-Control: public, max-age=604800
+/logo-bordo.webp
+  Cache-Control: public, max-age=604800
+`;
+
+const GUVENLIK_BASLIKLARI = DEMO
+  ? `# Demo/test yayını: indeksleme SUNUCU tarafında da kapalı
 /*
   X-Robots-Tag: noindex, nofollow, noarchive
+`
+  : '';
+
+const headers = `# Üretilen dosya — ELLE DÜZENLEMEYİN.
+# Kaynak: web/scripts/yayin-paketi.mjs
+# Her kural TEK yerde: başlıklar burada, yönlendirmeler _redirects'te.
+${GUVENLIK_BASLIKLARI}
+${ONBELLEK_KURULARI}`;
+await writeFile(join(DIST, '_headers'), headers, 'utf8');
+
+/* ---- 2c. _redirects --------------------------------------------------- */
+/* netlify.toml'daki yönlendirmelerin AYNISI, yayın klasöründe. Netlify
+   `_redirects` sözdizimi: "<from>  <to>  <status>[!]"  (! = force).
+   Sıra korunur: özel kurallar SPA/404 yakalayıcısından ÖNCE gelmeli. */
+const redirects = `# Üretilen dosya — ELLE DÜZENLEMEYİN.
+# Kaynak: web/scripts/yayin-paketi.mjs
+# netlify.toml [[redirects]] bloklarının birebir karşılığı (!) = force
+
+/index.htm    /    301!
+/_referans/*  /404.html  404!
+/docs/*       /404.html  404!
+/tests/*      /404.html  404!
+/*            /404.html  404
 `;
-  await writeFile(join(DIST, '_headers'), headers, 'utf8');
-}
+await writeFile(join(DIST, '_redirects'), redirects, 'utf8');
 
 /* ---- 3. sitemap.xml --------------------------------------------------- */
 const bugun = new Date().toISOString().slice(0, 10);
@@ -120,5 +181,5 @@ const say = (re) => (html.match(re) ?? []).length;
 console.log('dist/ hazır:');
 console.log(`  index.html ${kib(Buffer.byteLength(html))} · ${say(/<script[^>]*src=/g)} script · ${say(/<link[^>]*stylesheet/g)} css`);
 console.log(`  canonical: ${(html.match(/rel="canonical" href="([^"]+)"/) ?? [])[1] ?? '—'}`);
-console.log(`  404.html · og-kraft-canta-v2.jpg · favicon-32.png · apple-touch-icon-180.png · robots.txt${DEMO ? ' · _headers' : ''}${SITEMAP_YAZ ? ' · sitemap.xml' : ''} · css/ · js/`);
+console.log(`  404.html · og-kraft-canta-v2.jpg · favicon-32.png · apple-touch-icon-180.png · logo-bordo.webp · robots.txt · _headers · _redirects${SITEMAP_YAZ ? ' · sitemap.xml' : ''} · css/ · js/`);
 console.log(`  yayın kökü: dist/`);

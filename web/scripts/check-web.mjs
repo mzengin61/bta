@@ -80,8 +80,8 @@ if (satirIciStil > 0) {
 }
 
 /* ------------------------------------- 2) Bağlantı hedefleri diskte var mı */
-const cssBaglantilari = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"[^>]*>/gi)].map((m) => m[1]);
-const jsBaglantilari = [...html.matchAll(/<script[^>]+src="([^"]+\.js)"[^>]*>/gi)].map((m) => m[1]);
+  const cssBaglantilari = [...html.matchAll(/<link[^>]+href="([^"]+\.css)(?:\?[^"]*)?"[^>]*>/gi)].map((m) => m[1]);
+  const jsBaglantilari = [...html.matchAll(/<script[^>]+src="([^"]+\.js)(?:\?[^"]*)?"[^>]*>/gi)].map((m) => m[1]);
 
 for (const hedef of [...cssBaglantilari, ...jsBaglantilari]) {
   if (hedef.startsWith('http') || hedef.startsWith('data:')) continue;

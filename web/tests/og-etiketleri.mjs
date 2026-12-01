@@ -95,7 +95,24 @@ ok('4. favicon dosyası var', existsSync(join(DIST, 'favicon-32.png')));
 ok('4. apple-touch-icon dosyası var', existsSync(join(DIST, 'apple-touch-icon-180.png')));
 ok('4. index.html favicon-32.png\'ye bağlanıyor', /rel="icon"[^>]*favicon-32\.png|favicon-32\.png[^>]*rel="icon"/.test(html));
 ok('4. index.html apple-touch-icon\'a bağlanıyor', /apple-touch-icon/.test(html));
-ok('4. Veri URI\'si favicon kalmamış', !/rel="icon" href="data:/.test(html));
+/* SIRA BAĞIMSIZ: `rel` ve `href` hangi sırada yazılırsa yazılsın yakalanır.
+   (Eski desen `rel="icon" href="data:` arıyordu; HTML'de sıra `href … rel` ise
+   gömülü base64 favicon testten KAÇIYORDU — 30.11.2026 bulgusu.) */
+const ikonEtiketleri = [...html.matchAll(/<link\b[^>]*>/gi)]
+  .map((m) => m[0])
+  .filter((t) => /\brel="(?:icon|shortcut icon|apple-touch-icon|apple-touch-icon-precomposed|mask-icon)"/i.test(t));
+const veriUriIkon = ikonEtiketleri.filter((t) => /\bhref="data:/i.test(t));
+ok('4. İkonlarda gömülü data: URI yok', veriUriIkon.length === 0);
+if (veriUriIkon.length) console.log('      veri URI ikon:', veriUriIkon.length, 'adet');
+ok('4. Dosya ikonu tanımlı', ikonEtiketleri.some((t) => /favicon-32\.png/.test(t)));
+ok('4. Apple dokunma ikonu tanımlı', ikonEtiketleri.some((t) => /apple-touch-icon-180\.png/.test(t)));
+/* Her ikon rolü en fazla 1 kez: çiftleme olmasın */
+const rolSayisi = {};
+for (const t of ikonEtiketleri) {
+  const r = t.match(/\brel="([^"]+)"/i)[1].toLowerCase();
+  rolSayisi[r] = (rolSayisi[r] ?? 0) + 1;
+}
+ok('4. Aynı ikon rolü çiftlenmemiş', Object.values(rolSayisi).every((n) => n === 1));
 
 /* ── 5. Önizlemeyi bozan şeyler yok ─────────────────────────────────────── */
 console.log('\n── 5. Engeller ──');
