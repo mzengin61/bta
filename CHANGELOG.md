@@ -98,6 +98,34 @@ Tüm önemli değişiklikler burada tutulur. Biçim: [Keep a Changelog](https://
 - Upstream kaynak: https://github.com/GoogleChrome/modern-web-guidance (Apache-2.0). Lisans kopyaları `skills/*/LICENSE-UPSTREAM` altında.
 - `npx modern-web-guidance` CLI'ı Node ≥ 22 ister; bu depo offline kullanım için guide `.md` dosyalarını ve indeksi içerir.
 
+## [P1.2] — 2026-12-01 — Yayın öncesi 7 maddelik düzeltme
+
+### Fixed
+- **KDV yönü tek:** `kdvDahildenAyristir()` kaldırıldı (modül çökmesine de yol açıyordu);
+  panel artık sepetle aynı `satirHesabi()` fonksiyonunu kullanıyor.
+- **`kdvAyristirKurus` import kırığı:** silinmiş fonksiyon geri eklendi (sayfa tamamen
+  çöküyordu). `check-web.mjs`'e **kontrol 4b** eklendi: her `import { x }` için hedefte
+  `export x` var mı — bu sınıf hata bir daha sessizce geçemez.
+- **Adet kuralı kök nedeni:** `ADET.adim` 25 ↔ `sepetAdimi` 50 çelişkisi. `adim` 50'ye
+  alındı, `sepetAdimi` bağlı getter oldu; `durum.adetAyarla` `adediNormalizeEt` kullanıyor;
+  sepet birleştirmesi de normalize. 75/125 artık hiçbir yolda oluşamıyor.
+- **Ürün WhatsApp butonu** ilk yüklemede mesajsızdı → konfigüratör ilk çizimde bağlıyor.
+- `GUIDE-KAPSAM.md` #58 kanıtı `kalemler.with(` (var olmayan kod) → gerçek kanıta bağlandı.
+
+### Added
+- `web/tests/tumu.sh` — 11 test grubu tek komutla.
+- `web/tests/fiyat-tablosu.mjs` (50) · `adet-kurali.mjs` (25) · `panel-tutar.mjs` (4)
+  · `whatsapp-bicim.mjs` (23) · `og-etiketleri.mjs` (39).
+- `rapor/YAYIN-ONCESI-DUZELTME-RAPORU.md`.
+
+### Changed
+- `tests/tutar-esitligi.mjs` → 5 senaryo (kural dışı 75/125 dahil) + elle beklenen tutarlar.
+- `tests/parite.mjs` metin toleransı ±2 → ±50 (gerekçeli; ölçülen sapma sabit +38).
+- `netlify.toml`: og v2 + simge önbellek başlıkları (yönlendirmeler değişmedi).
+
+### Tests
+`bash web/tests/tumu.sh` → **11/11 geçti**.
+
 ## [P1.1] — 2026-11-30 — EK GÖREV 2 + 3
 
 ### Added

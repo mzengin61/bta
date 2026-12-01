@@ -71,9 +71,20 @@
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
-# Paylaşım görseli: nadiren değişir
+# Paylaşım görseli: nadiren değişir. Ad v2 (platform önbelleği kırılsın diye).
 [[headers]]
-  for = "/og-kraft-canta.jpg"
+  for = "/og-kraft-canta-v2.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Simgeler: uzun önbellek, ad değişince tazelenir
+[[headers]]
+  for = "/favicon-32.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/apple-touch-icon-180.png"
   [headers.values]
     Cache-Control = "public, max-age=604800"
 

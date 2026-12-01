@@ -43,6 +43,20 @@ const SEPETLER = [
     renk: 'beyaz',
     beklenen: { matrah: '1.525,00 ₺', kdv: '305,00 ₺', toplam: '1.830,00 ₺' },
   },
+  {
+    /* KURAL DIŞI GİRİŞ: 75 adet istenir → 50'lik adım kuralı 100'e çıkarır.
+       Elle hesap: 45×15×50 Kraft 8,00 × 100 = 800,00 + 160,00 = 960,00 */
+    ad: '45×15×50 Kraft ×75 → 100 (adet kuralı)',
+    kalemler: [[8, 75]],
+    beklenen: { matrah: '800,00 ₺', kdv: '160,00 ₺', toplam: '960,00 ₺' },
+  },
+  {
+    /* KURAL DIŞI GİRİŞ: 125 adet istenir → 150.
+       Elle hesap: 25×12×31 Kraft 4,50 × 150 = 675,00 + 135,00 = 810,00 */
+    ad: '25×12×31 Kraft ×125 → 150 (adet kuralı)',
+    kalemler: [[1, 125]],
+    beklenen: { matrah: '675,00 ₺', kdv: '135,00 ₺', toplam: '810,00 ₺' },
+  },
 ];
 
 const b = await chromium.launch();
@@ -81,6 +95,7 @@ for (const senaryo of SEPETLER) {
       /* EK GÖREV 2 şablonu: "Toplam: 3 kalem, 400 adet",
          "Ara toplam (KDV hariç): …", "KDV (%20): …", "**Genel toplam: …**" */
       mesajAdet: al(/Toplam: \d+ kalem, ([\d.]+) adet/),
+      ekranSatirAdetleri: [...document.querySelectorAll('#cartItemsContainer .bta-cart-qty-input')].map((e) => Number(e.value)),
       mesajMatrah: al(/Ara toplam \(KDV hariç\): ([\d.,]+ ₺)/),
       mesajKdv: al(/KDV \(%20\): ([\d.,]+ ₺)/),
       mesajToplam: al(/Genel toplam: ([\d.,]+ ₺)/),
@@ -100,7 +115,9 @@ for (const senaryo of SEPETLER) {
   const bek = senaryo.beklenen;
   const okBeklenen =
     r.ekranMatrah === bek.matrah && r.ekranKdv === bek.kdv && r.ekranToplam === bek.toplam;
-  const gecti = okAdet && okMatrah && okKdv && okToplam && okSatir && okBeklenen;
+  /* Adet kuralı: ekrandaki her satır adedi 50'nin katı olmalı. */
+  const okAdetKurali = r.ekranSatirAdetleri.every((n) => Number.isInteger(n) && n >= 50 && n % 50 === 0);
+  const gecti = okAdet && okMatrah && okKdv && okToplam && okSatir && okBeklenen && okAdetKurali;
   hepsiGecti = hepsiGecti && gecti;
 
   satirlar.push({
@@ -125,5 +142,9 @@ console.log('|---|---|---|---|---|---|---|');
 for (const s of satirlar) {
   console.log(`| ${s.senaryo} | ${s.ekranToplam} | ${s.mesajToplam} | ${s.matrah} | ${s.kdv} | ${s.adet} | ${s.sonuc} |`);
 }
-console.log(hepsiGecti ? '\n✔ 3/3 sepet: ekran toplamı = mesaj toplamı' : '\n✖ UYUŞMAZLIK VAR');
+console.log(
+  hepsiGecti
+    ? `\n✔ ${SEPETLER.length}/${SEPETLER.length} sepet: ekran = mesaj = elle hesaplanan beklenen`
+    : '\n✖ UYUŞMAZLIK VAR',
+);
 if (!hepsiGecti) process.exitCode = 1;

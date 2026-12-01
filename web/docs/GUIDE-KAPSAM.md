@@ -112,7 +112,7 @@ Denetim: `npm run check:guides` · grup görünümü: `node web/scripts/guide-ka
 | 55 | js | `js/calculate-event-differentials` | `Temporal` ile süre/olay farkı hesabı | uygun-değil | — | sayfada süre ölçen/formatlayan özellik yok; yalnız CSS geçiş süreleri var |
 | 56 | js | `js/capture-location-agnostic-data` | `Temporal.PlainDate` ile konumdan bağımsız tarih | uygun-değil | — | sayfada tarih/doğum günü/abonelik verisi yok |
 | 57 | js | `js/coordinate-global-events` | `Temporal.ZonedDateTime` ile saat dilimi/DST | uygun-değil | — | zamanlanmış etkinlik yok |
-| 58 | js | `js/js` | Değişmez veri (`with`/`toSorted`/`findLast`), `Object.groupBy`, `AbortSignal`, `cause`, `URLSearchParams` | uygulandı | js/config/sepet.js:`kalemler.with(`<br>js/config/sepet.js:`Object.groupBy`<br>js/main.js:`cause` | js/config/sepet.js, js/main.js |
+| 58 | js | `js/js` | Değişmez veri (`with`/`toSorted`/`findLast`), `Object.groupBy`, `AbortSignal`, `cause`, `URLSearchParams` | uygulandı | js/config/sepet.js:`Object.groupBy`<br>js/config/sepet.js:`kalemler = [...kalemler, kalem]`<br>js/main.js:`cause` | js/config/sepet.js, js/main.js |
 | 59 | js | `js/sort-high-precision-timestamps` | `Temporal.Instant` ile ns hassasiyetli sıralama | uygun-değil | — | günlük/telemetri listesi yok; sayfada zaman damgası sıralanmıyor |
 | 60 | js | `js/support-global-calendar-systems` | `Temporal` takvim sistemleri | uygun-değil | — | takvim/hicri-ibrani tarih gösterimi yok |
 | 61 | performance | `performance/batch-analytics-events` | `fetchLater({activateAfter})` ile toplu tek beacon; ayrılışta `sendBeacon` | uygulandı | js/lib/analitik.js:`fetchLater`<br>js/lib/analitik.js:`sendBeacon`<br>js/lib/analitik.js:`activateAfter` | js/lib/analitik.js |

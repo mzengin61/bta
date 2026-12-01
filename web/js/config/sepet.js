@@ -171,7 +171,9 @@ export function sepetOlustur() {
       );
 
       if (varOlan) {
-        const birlesikAdet = varOlan.adet + normal.adet;
+        /* Toplam da kurala oturtulur: eski/bozuk bir kayıttan gelen adet
+           (ör. 75) ile 50 toplanınca 125 gibi kural dışı sayı çıkmasın. */
+        const birlesikAdet = adediNormalizeEt(varOlan.adet + normal.adet).adet;
         kalemler = kalemler.map((k) =>
           k.id === varOlan.id
             ? { ...k, adet: birlesikAdet, birimFiyat: fiyat.birimFiyat }

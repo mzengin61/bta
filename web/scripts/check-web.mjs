@@ -14,7 +14,7 @@
  *  Çıkış kodu: 0 → temiz, 1 → hata
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative, extname } from 'node:path';
+import { join, relative, extname, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -117,6 +117,53 @@ for (const dosya of gez(join(KOK, 'js'), ['.js'])) {
     });
   } catch (e) {
     hatalar.push(`${rel(dosya)}: sözdizimi hatası → ${String(e.stderr).split('\n')[0]}`);
+  }
+}
+
+/* ------------------------------------- 4b) Modül dışa aktarım tutarlılığı
+   NEDEN: `js/lib/para.js`'ten bir dışa aktarım silindiğinde (R29'da
+   kdvAyristirKurus) sayfa TAMAMEN çöküyordu: "does not provide an export
+   named ..." hatası tüm modül grafiğini düşürüyor, konsolda tek satır
+   görünüyor ve hiçbir test fiyata bakmadığı için fark edilmiyordu.
+   Burada her `import { a, b } from './x.js'` için hedef dosyada
+   `export ... a` var mı diye bakılır. */
+{
+  const dosyalar = gez(join(KOK, 'js'), ['.js']);
+  const ihracHaritasi = new Map();
+  for (const d of dosyalar) {
+    const kod = oku(d);
+    const adlar = new Set();
+    for (const m of kod.matchAll(/export\s+(?:async\s+)?function\s+([\w$]+)/g)) adlar.add(m[1]);
+    for (const m of kod.matchAll(/export\s+(?:const|let|var|class)\s+([\w$]+)/g)) adlar.add(m[1]);
+    /* export { a, b as c } */
+    for (const m of kod.matchAll(/export\s*\{([^}]+)\}/g)) {
+      for (const parca of m[1].split(',')) {
+        const ad = parca.trim().split(/\s+as\s+/).pop()?.trim();
+        if (ad) adlar.add(ad);
+      }
+    }
+    ihracHaritasi.set(d, adlar);
+  }
+
+  for (const d of dosyalar) {
+    const kod = oku(d);
+    for (const m of kod.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]/g)) {
+      const hedefYol = m[2].startsWith('.')
+        ? join(dirname(d), m[2])
+        : null;
+      if (!hedefYol || !existsSync(hedefYol)) continue;
+      const ihraclar = ihracHaritasi.get(hedefYol);
+      if (!ihraclar) continue;
+      for (const parca of m[1].split(',')) {
+        const ad = parca.trim().split(/\s+as\s+/)[0]?.trim();
+        if (!ad) continue;
+        if (!ihraclar.has(ad)) {
+          hatalar.push(
+            `${rel(d)}: "${ad}" ${rel(hedefYol)} içinde dışa aktarılmıyor (modül grafiği çöker)`,
+          );
+        }
+      }
+    }
   }
 }
 

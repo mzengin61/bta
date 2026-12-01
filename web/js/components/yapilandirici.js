@@ -5,7 +5,8 @@
  */
 import { el } from '../lib/dom.js';
 import { guvenliYaz } from '../lib/guvenli-html.js';
-import { paraBicimle, kdvDahildenAyristir } from '../lib/para.js';
+import { paraBicimle } from '../lib/para.js';
+import { satirHesabi } from '../lib/sepet-hesap.js';
 import { RENKLER, renkBul, standartRenkler } from '../data/renkler.js';
 import { urunBaglantisiGuncelle as whatsappUrunGuncelle } from '../core/whatsapp.js';
 import { ADET } from '../data/fiyatlar.js';
@@ -128,6 +129,7 @@ export function yapilandiriciBileseniOlustur({ durum, sepet, sepetBileseni, toas
   cipSatiri?.addEventListener('click', (e) => {
     const cip = e.target.closest?.('.qty-chip');
     if (!cip) return;
+    /* Adet kuralı tek yerde: 50'nin katı (ADET.adim). */
     durum.adetAyarla(Number(cip.getAttribute('data-qty')));
     arayuzuGuncelle();
   });
@@ -144,9 +146,15 @@ export function yapilandiriciBileseniOlustur({ durum, sepet, sepetBileseni, toas
 
   /* ---------------- Fiyat özeti ---------------- */
   function fiyatlariYaz() {
-    const birim = durum.birimFiyat;
-    /* Birim fiyat KDV DAHİL → matrah ve KDV dahil tutardan ayrılır. */
-    const { net, kdv, toplam } = kdvDahildenAyristir(durum.netTutar);
+    /* KDV YÖNÜ TEK: birim fiyat KDV HARİÇ → ara toplam = birim × adet,
+       KDV = %20, genel toplam = ara + KDV. Sepetle AYNI fonksiyon
+       (satirHesabi) kullanılır; panel ile sepet çelişemez. */
+    const hesap = satirHesabi({
+      birimKurus: durum.birimFiyatKurus,
+      adet: durum.deger.adet,
+    });
+    const birim = hesap.birimFiyat;
+    const { matrahTL: net, kdvTL: kdv, toplamTL: toplam } = hesap;
     const d = durum.deger;
     const renk = renkBul(d.renkId);
 
@@ -209,6 +217,14 @@ export function yapilandiriciBileseniOlustur({ durum, sepet, sepetBileseni, toas
     renkIzgarasiniCiz();
     arayuzuGuncelle();
   }
+
+  /* İLK ÇİZİM: sayfa açılışında kartlar ve panel boş kalmasın.
+     (BULGU: ürün WhatsApp düğmesi yalnız panel ilk kez açılınca
+     tazeleniyordu; ilk yüklemede href'i mesajsız kalıyordu.)
+     whatsapp.js DOMContentLoaded'da genel/sepet bağlantılarını kurar;
+     ürün bağlantısı ise seçimin hazır olduğu bu noktada kurulur. */
+  renkIzgarasiniCiz();
+  arayuzuGuncelle();
 
   return { hazirla, arayuzuGuncelle, renkIzgarasiniCiz };
 }

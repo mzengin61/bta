@@ -4,7 +4,11 @@
  * ============================================================================
  *  KURAL: Tüm para hesapları **KURUŞ (integer)** üzerinden yapılır.
  *  Birim fiyatlar `data/fiyatlar.js` içinde kuruş olarak durur (3,90 ₺ → 390).
- *  Yuvarlama TEK yerde: `satirTutari()` ve `kdvAyristir()`.
+ *  Yuvarlama TEK yerde: `satirTutariKurus()` ve `kdvAyristirKurus()`.
+ *
+ *  YÖN TEKTİR: fiyatlar KDV HARİÇ → KDV eklenerek genel toplama gidilir.
+ *  KDV DAHİL bir tutardan matrah ayrıştıran fonksiyon KALDIRILDI: ters yön
+ *  hesaplama, aynı sepette iki farklı toplam üretme riski taşıyordu.
  *
  *  Gösterim kuralı (kullanıcı talimatı):
  *    Ara toplam = birim × adet (KDV HARİÇ)
@@ -43,24 +47,10 @@ export function sayiBicimle(sayi) {
 }
 
 /**
- * KDV ayrıştırması — KDV HARİÇ tutardan.
- * @param {number} netTL  KDV hariç tutar (TL)
- * @returns {{net:number, kdv:number, toplam:number}} TL
- */
-export function kdvAyristir(netTL) {
-  const kurus = Math.round((Number(netTL) || 0) * 100);
-  const kdvKurus = Math.round(kurus * KDV_ORANI);
-  return {
-    net: kurus / 100,
-    kdv: kdvKurus / 100,
-    toplam: (kurus + kdvKurus) / 100,
-  };
-}
-
-/**
- * KDV ayrıştırması — KURUŞ girdi, KURUŞ çıktı. Ana hesap yolu budur.
- * @param {number} netKurus
- * @returns {{matrah:number, kdv:number, toplam:number, matrahTL:number, kdvTL:number, toplamTL:number}}
+ * KDV ayrıştırması — KURUŞ girdi, KURUŞ çıktı. ANA HESAP YOLU.
+ * @param {number} netKurus  KDV hariç tutar (kuruş)
+ * @returns {{matrah:number, kdv:number, toplam:number,
+ *            matrahTL:number, kdvTL:number, toplamTL:number}}
  */
 export function kdvAyristirKurus(netKurus) {
   const matrah = Math.round(Number(netKurus) || 0);
@@ -76,15 +66,13 @@ export function kdvAyristirKurus(netKurus) {
 }
 
 /**
- * KDV DAHİL tutardan matrah ve KDV'yi ayırır.
- * (Fiyatlar KDV hariç olduğu için artık ana yol değil; eski kalıntı
- *  çağrılar ve dışa aktarılan API uyumu için korunuyor.)
- * @param {number} dahilTL
+ * KDV ayrıştırması — KDV HARİÇ tutardan. (TL girdi/çıktı, ince sarmalayıcı)
+ * Ana hesap yolu kuruş: `kdvAyristirKurus()`.
+ * @param {number} netTL  KDV hariç tutar (TL)
  */
-export function kdvDahildenAyristir(dahilTL) {
-  const kurus = Math.round((Number(dahilTL) || 0) * 100);
-  const matrah = Math.round(kurus / (1 + KDV_ORANI));
-  return { net: matrah / 100, kdv: (kurus - matrah) / 100, toplam: kurus / 100 };
+export function kdvAyristir(netTL) {
+  const { matrahTL, kdvTL, toplamTL } = kdvAyristirKurus(Math.round((Number(netTL) || 0) * 100));
+  return { net: matrahTL, kdv: kdvTL, toplam: toplamTL };
 }
 
 /**

@@ -205,12 +205,55 @@ Satır tutarları da birebir eşit (ekrandaki her satır = mesajdaki her Tutar).
 3. Google Business Profile, Yandex.Webmaster, sahibinden/eticaret profilleri gibi işletme kayıtlarını kontrol edin.
 4. Link bulduysanız ilgili yerden kaldırın. Kaldırılamıyorsa Google'a **Kaldırma** isteği gönderin (aşağıdaki adım 3).
 
-### b) Google Search Console'dan kaldırma
-1. `search.google.com/search-console` → sağ üstten mülk ekle → **URL-prefix**: `https://btambalaj.netlify.app/` → doğrula (Netlify DNS yoksa HTML etiketi yöntemi).
-2. Üst arama çubuğuna `https://btambalaj.netlify.app/` yazın → **Canlı URL'yi test et** → "Taranabilir" + "noindex algılandı" görün.
-3. **Dizinleme isteği → Kaldırmayı iste → Bu URL'yi kaldır** (yaklaşık 6 ay geçerli).
-4. **Ayarlar → Site haritaları**: listede `sitemap.xml` varsa silin (bu sürümde üretilmiyor).
-5. Kalıcı çözüm: yayına aldıktan sonra Google sayfayı yeniden tarar, `noindex`'i görür ve indeksten düşürür (genelde 1–4 hafta).
+### b) Google Search Console'dan kaldırma — GÜNCEL RESMÎ ADIMLAR
+
+> **Kaynak:** Google Search Console Yardım, "Kaldırma işlemleri ve Güvenli Arama içerik bildirme aracı"
+> <https://support.google.com/webmasters/answer/9689846?hl=tr> (30.11.2026'da okundu)
+>
+> Önceki sürümdeki iki hata düzeltildi:
+> 1. "Dizinleme isteği → Kaldırmayı iste" diye bir menü yolu **yok**. Doğru yol
+>    **Kaldırma Aracı → Geçici Kaldırmalar → Yeni İstek**.
+> 2. Geçici kaldırma **6 ay** geçerlidir, "kalıcı çözüm" değildir. Kalıcı çözüm
+>    ayrı adımlarla (404/410, erişim engeli veya `noindex`) sağlanır.
+
+**1. Mülkü ekle**
+`search.google.com/search-console` → mülk ekle → **URL öneki** =
+`https://btambalaj.netlify.app/` → doğrula (DNS yoksa HTML etiketi yöntemi).
+
+**2. Geçici kaldırma isteği (URL veya tüm site)**
+- Kaldırma Aracı: <https://search.google.com/search-console/removals> → **Geçici Kaldırmalar** → **Yeni İstek**.
+- **"URL'yi geçici olarak kaldır"** sekmesini seçin.
+- Tüm site için: **"Bu ön ekle başlayan tüm URL'leri kaldır"** → `https://btambalaj.netlify.app/` yazın.
+  (Ön ek kuralı, www/www olmayan ve http/https varyasyonlarının tümünü kapsar; alt alan adlarını kapsamaz.)
+- "Sonraki" → isteğin işlenmesi **bir güne kadar** sürebilir ve **kabul garantisi yoktur**.
+- Süre: **yaklaşık 180 gün (6 ay)**. Bu süre bitince sayfa yeniden görünebilir.
+
+**3. Kalıcı hâle getirme (asıl çözüm — bizim durumumuzda zaten uygulanıyor)**
+Resmî belgeye göre kalıcı kaldırma için şunlardan biri gerekir:
+- içeriği kaldırıp **404 / 410** döndürmek,
+- erişimi engellemek (şifre),
+- **`noindex` meta etiketi** (belge: "diğer yöntemlere göre daha az güvenlidir ama geçerlidir").
+- ⚠️ **"Robots.txt dosyasını engelleme mekanizması olarak kullanmayın."** — resmî belgenin
+  açık uyarısı. Bu yüzden `robots.txt`'te `Disallow: /` **kullanmıyoruz**; tarama serbest,
+  indeksleme `noindex` meta + `X-Robots-Tag` ile kapatılıyor. (Tarayıcı engellenirse bot
+  `noindex`'i okuyamaz ve sayfa "URL-only" olarak indekste kalır.)
+
+Bizim durumumuz: `noindex` meta + `X-Robots-Tag: noindex` + `robots.txt: Allow` → **3. maddedeki
+kalıcı yöntem zaten yayında olacak**. Yeni yayından sonra Google sayfayı yeniden taradığında
+(genelde 1–4 hafta) indeksten düşer.
+
+**4. Snippet temizleme (isteğe bağlı)**
+Sayfa hâlâ dizinde ama açıklaması eskiyse: Kaldırma Aracı → **"Aramadaki snippet'i temizle"**.
+İçerik değiştiğinde tek başına bu adım yeterli olabilir.
+
+**5. Site haritaları**
+`Ayarlar → Site haritaları` listesinde `sitemap.xml` varsa silin — bu sürümde üretilmiyor
+(`YAYIN_ACIK=1` verilmedikçe).
+
+**6. Doğrulama**
+- Kaldırma Aracı → **Geçici Kaldırmalar** → durum **"Geçici olarak kaldırıldı"** olmalı.
+- 1–2 hafta sonra `site:btambalaj.netlify.app` aramasında sonuç kalmamalı.
+- `URL Denetimi` → "Dizinlenebilir mi?" = **Hayır: noindex algılandı**.
 
 ---
 

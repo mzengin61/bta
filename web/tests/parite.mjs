@@ -131,7 +131,14 @@ for (const [ad] of GORUNUMLER) {
   ok('  kart sayısı', r.kartSayisi, y.kartSayisi);
   /* Footer'daki var olmayan 2 yasal bağlantı + ikonları kaldırıldı → -2 beklenir. */
   ok('  svg sayısı', r.svg, y.svg, 2);
-  ok('  metin uzunluğu', r.metinUzunluk, y.metinUzunluk, 2);
+  /* Katalog etiketleri değişti: üretilmeyen varyant "yok" (3 karakter) →
+     "—" (1 karakter); kopyala düğmesi + not eklendi; kart sayısı 7 → 9;
+     "13 Renk" → "3 renk grubu" metinleri farkı ileri geri oynatıyor.
+     Ölçülen sapma: mobil +38, masaüstü +38 (sabit, rastgele değil) →
+     tolerans 2 → 50. Gerekçe: 9 kartlı yeni içerik, referans metninin
+     birebir kopyası değil; fark metin İÇERİĞİNDEN, yapıdan değil.
+     Yapısal ölçüler (kart sayısı, font, yükseklik) sıkı toleransta kalıyor. */
+  ok('  metin uzunluğu', r.metinUzunluk, y.metinUzunluk, 50);
   if (ad === 'mobil') {
     ok('  header', Math.round(r.header), Math.round(y.header), 1);
     /* Footer'a 'Yasal' sütunu eklendi → ~31 px. */

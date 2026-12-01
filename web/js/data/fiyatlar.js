@@ -60,12 +60,27 @@ export const OLCULER = Object.freeze([
 ]);
 
 /** Toptan adet kuralları — adım ve alt sınır tek yerde. */
+/**
+ * ADET KURALI — TEK KAYNAK.
+ *
+ * KÖK NEDEN (2026-11-30 bulgusu): burada iki ayrı adım vardı — `adim: 25`
+ * (konfigüratör +/-) ve `sepetAdimi: 50` (sepet). Konfigüratörde 75/125
+ * üretilebiliyor, sepete 75 olarak yazılıyor, ekranda "50'lik adım" yazıyordu.
+ *
+ * KURAL: 50'nin katları. `adim` tek doğru alan; `sepetAdimi` yalnız geriye
+ * dönük uyum için aynı değere bağlıdır (iki değer ayrışamaz).
+ * Adet kuralı `js/lib/sepet-hesap.js → adediNormalizeEt()` içinde uygulanır;
+ * ekleme, adet değiştirme, +/- ve localStorage'dan yükleme aynı fonksiyonu çağırır.
+ */
 export const ADET = Object.freeze({
   varsayilan: 100,
   altSinir: 50,
-  adim: 25,
+  adim: 50,
   hizliSecenekler: [50, 100, 250, 500],
-  sepetAdimi: 50,
+  /** @deprecated `adim` kullanın — aynı değere bağlıdır, ayrışamaz. */
+  get sepetAdimi() {
+    return 50;
+  },
 });
 
 /* ---------------------------------------------------------------------------

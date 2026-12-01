@@ -3,6 +3,7 @@
  * Fiyat YAZMAZ; birim fiyat js/data/fiyatlar.js matrisinden türetilir.
  */
 import { olcuBulBoyut, rengeGoreBirimFiyatKurus, ADET } from '../data/fiyatlar.js';
+import { adediNormalizeEt } from '../lib/sepet-hesap.js';
 import { VARSAYILAN_RENK, renkBul, standartRenkler } from '../data/renkler.js';
 
 /** Referans davranışı: açılışta 45 × 15 × 50 cm, Kraft, 100 adet. */
@@ -87,10 +88,18 @@ export function durumOlustur(baslangic = BASLANGIC) {
       bildir(['renk']);
     },
 
-    /** @param {number} adet */
+    /**
+     * Adedi 50'nin katına oturtur — sepettekiyle AYNI fonksiyon
+     * (`adediNormalizeEt`). 75 girilirse 100 olur ve `duzeltildi` döner;
+     * sessiz düzeltme yok.
+     * @param {number} adet
+     * @returns {{adet:number, duzeltildi:boolean, sebep:string}}
+     */
     adetAyarla(adet) {
-      durum.adet = Math.max(ADET.altSinir, Math.round(adet));
+      const normal = adediNormalizeEt(adet, { adim: ADET.adim, altSinir: ADET.altSinir });
+      durum.adet = normal.adet;
       bildir(['adet']);
+      return normal;
     },
 
     adetArtir() {
