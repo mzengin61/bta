@@ -14,9 +14,13 @@
  * ============================================================================
  */
 import { readFileSync, existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = '/home/user/dist';
+/* Taşınabilir: depo nereye klonlanırsa klonlansın doğru dist/ bulunur.
+   (Önceden mutlak yol vardı; başka bir klonda sessizce YANLIŞ dizini
+   okuyup "geçti" diyebilirdi.) */
+const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist');
 const html = readFileSync(join(DIST, 'index.html'), 'utf8');
 
 let gecen = 0, kalan = 0;
