@@ -54,3 +54,6 @@ web/node_modules
 
 # yayın paketi (build artifact — commit edilmez, Netlify üretir)
 dist/
+
+# GitHub push paketi — depo kendini içermesin (her üretimde ağaç kirlenirdi)
+*.bundle
