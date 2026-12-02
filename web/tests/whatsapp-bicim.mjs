@@ -1,6 +1,6 @@
-/**
+/*
  * tests/whatsapp-bicim.mjs — Mesaj biçimi kuralları (EK GÖREV 2)
- * Kural: yalnız **kalın** ve _italik_; çizgi dizisi, tablo, boşluk hizalama,
+ * Kural: yalnız *kalın* ve _italik_; çizgi dizisi, tablo, boşluk hizalama,
  * kod bloğu, emoji YOK; kalemler arası TEK boş satır; \n satır sonu;
  * tüm metin tek encodeURIComponent (elle %20 yok).
  */
@@ -80,11 +80,11 @@ for (const [k,a] of [[8,100],[0,50],[3,250]]) {
 await pg.click('#topCartIconBtn'); await pg.waitForTimeout(700);
 const sepet = await pg.evaluate(()=>decodeURIComponent(document.querySelector('[data-cart-order]').getAttribute('href').split('text=')[1]));
 const satirlar = sepet.split('\n');
-ok('8. Kalemler arası tam bir boş satır', /₺\n\n2\. \*\*/.test(sepet) && /₺\n\n3\. \*\*/.test(sepet));
-ok('9. Başlık sırası: marka → boş → italik başlık', satirlar[0]==='**BORDO TASARIM AMBALAJ**' && satirlar[1]==='' && satirlar[2]==='_Sipariş Talebi_');
+ok('8. Kalemler arası tam bir boş satır', /₺\n\n2\. \*/.test(sepet) && /₺\n\n3\. \*/.test(sepet));
+ok('9. Başlık sırası: marka → boş → italik başlık', satirlar[0]==='*BORDO TASARIM AMBALAJ*' && satirlar[1]==='' && satirlar[2]==='_Sipariş Talebi_');
 ok('10. Kalem satırı biçimi', /\n\d+ adet × [\d.,]+ ₺ = [\d.,]+ ₺/.test(sepet));
-ok('11. Toplam satırları sırayla', /Toplam: \d+ kalem, [\d.]+ adet\nAra toplam \(KDV hariç\): .+\nKDV \(%20\): .+\n\*\*Genel toplam: .+\*\*\nKargo ücreti alıcıya aittir\./.test(sepet));
-ok('12. Bilgilerim en sonda', /\*\*Bilgilerim\*\*\nAd \/ Firma:\nİl \/ İlçe:$/.test(sepet));
+ok('11. Toplam satırları sırayla', /Toplam: \d+ kalem, [\d.]+ adet\nAra toplam \(KDV hariç\): .+\nKDV \(%20\): .+\n\*Genel toplam: .+\*\nKargo ücreti alıcıya aittir\./.test(sepet));
+ok('12. Bilgilerim en sonda', /\*Bilgilerim\*\nAd \/ Firma:\nİl \/ İlçe:$/.test(sepet));
 ok('13. KDV matematiksel olarak doğru', (()=>{
   const ara = Number((sepet.match(/Ara toplam \(KDV hariç\): ([\d.]+,\d{2})/)||[])[1].replace(/\./g,'').replace(',','.'));
   const kdv = Number((sepet.match(/KDV \(%20\): ([\d.]+,\d{2})/)||[])[1].replace(/\./g,'').replace(',','.'));

@@ -5,3 +5,9 @@ dist/
 uploads/
 *.zip
 *.bundle
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.netlify/
